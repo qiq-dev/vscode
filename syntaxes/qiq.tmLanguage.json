@@ -257,7 +257,7 @@
           "name": "constant.character.escape.qiq"
         },
         {
-          "match": "\\\\[nrt\"\\\\]",
+          "match": "\\\\(?:[nrt\"'\\\\]|u\\{[0-9A-Fa-f]{1,6}\\})",
           "name": "constant.character.escape.qiq"
         },
         {
@@ -340,12 +340,12 @@
       "endCaptures": { "0": { "name": "punctuation.definition.string.end.qiq" } },
       "name": "string.quoted.double.qiq",
       "patterns": [
-        { "match": "\\\\[nrt\"\\\\]", "name": "constant.character.escape.qiq" },
+        { "match": "\\\\(?:[nrt\"'\\\\]|u\\{[0-9A-Fa-f]{1,6}\\})", "name": "constant.character.escape.qiq" },
         { "match": "\\\\.", "name": "invalid.illegal.escape.qiq" }
       ]
     },
     "char": {
-      "match": "'(?:\\\\[nrt'\"\\\\]|[^'\\\\])'",
+      "match": "'(?:\\\\(?:[nrt'\"\\\\]|u\\{[0-9A-Fa-f]{1,6}\\})|[^'\\\\])'",
       "name": "string.quoted.single.qiq",
       "captures": {}
     },
