@@ -199,7 +199,15 @@ const write = (file, text) => {
   fs.writeFileSync(path.join(root, file), text);
   return path.join(root, file);
 };
-write("qiq.mod", "module example.com/shop\n");
+write("qiq.mod", "module example.com/shop\n\nrequire example.com/lib v1.0.0\nreplace example.com/lib => ./deps/lib\n");
+// A required module, replaced with a directory (inside this one's tree, so
+// its own qiq.mod must keep its files out of this module's).
+write("deps/lib/qiq.mod", "module example.com/lib\n");
+write("deps/lib/lib.qiq", "// Says hello.\nfunction lib_hello(string name): string { return name; }\nprivate function lib_secret(): int { return 1; }\nclass LibClient {\n    function __construct(string url = \"\") {}\n}\ninterface LibHandler {}\n");
+write("deps/lib/util/text.qiq", "function lib_shout(string text): string { return text; }\n");
+write("deps/lib/internal/hidden.qiq", "function lib_internal(): int { return 1; }\n");
+write("deps/lib/cmd/tool.qiq", "function lib_tool_only(): int { return 1; }\nprint(lib_tool_only());\n");
+write("deps/lib/lib_test.qiq", "function lib_from_test(): int { return 1; }\n");
 write("models/item.qiq", "// Something to buy.\nclass Item {\n    public string name;\n    public double price;\n    private int stock;\n    function __construct(string name, double price) {\n        this->name = name;\n        this->price = price;\n    }\n    function label(): string { return this->name; }\n}\nprivate function helper(): int { return 1; }\nfunction format_price(double price): string { return \"\"; }\n");
 const MAIN = path.join(root, "main.qiq");
 
@@ -384,6 +392,44 @@ test("completion with auto-import", async () => {
   assert.ok(!freshItems.some((i) => i.label.label === "trim" && i.additionalTextEdits), "prelude functions need no import");
   const imported = await complete(MAIN, 'import File from "std/file";\nFil|');
   assert.ok(!imported.some((i) => i.label.label === "File" && i.additionalTextEdits), "imported names aren't imported again");
+});
+
+test("completion with auto-import from module files and required modules", async () => {
+  const source = 'import Item from "models/item";\n\nprint(|);';
+  const { document, position, text } = at(MAIN, source);
+  const items = await providers.completion.provideCompletionItems(document, position, null, {});
+  const find = (name) => items.find((i) => i.label.label === name && i.additionalTextEdits);
+  const firstLine = (item) => applyEdits(text, document, item.additionalTextEdits).split("\n")[0];
+  // This module's other files, by the module's path; its private names too.
+  const price = find("format_price");
+  assert.strictEqual(price.label.description, "example.com/shop/models/item");
+  assert.strictEqual(applyEdits(text, document, price.additionalTextEdits).split("\n")[1], 'import format_price from "example.com/shop/models/item";');
+  assert.ok(find("helper"), "private names import within the module");
+  // A required module: its main file by the module path, others under it.
+  const hello = find("lib_hello");
+  assert.strictEqual(hello.label.description, "example.com/lib");
+  assert.ok(hello.documentation.value.includes("Says hello."), hello.documentation.value);
+  assert.strictEqual(find("lib_shout").label.description, "example.com/lib/util/text");
+  assert.ok(find("LibClient") && find("LibHandler"));
+  // Not another module's private or internal/ names, programs, or tests.
+  for (const name of ["lib_secret", "lib_internal", "lib_tool_only", "lib_from_test"]) assert.ok(!find(name), name);
+  // Names already imported or declared aren't offered again.
+  assert.ok(!find("Item"), "Item is imported");
+  const declared = await complete(MAIN, "function lib_hello(string name): string { return name; }\nprint(lib_|);");
+  assert.ok(!declared.some((i) => i.label.label === "lib_hello" && i.additionalTextEdits));
+  // An existing import from the same path gets the name added to it.
+  const more = at(MAIN, 'import lib_hello from "example.com/lib";\nLib|');
+  const moreItems = await providers.completion.provideCompletionItems(more.document, more.position, null, {});
+  const client = moreItems.find((i) => i.label.label === "LibClient" && i.additionalTextEdits);
+  assert.strictEqual(applyEdits(more.text, more.document, client.additionalTextEdits).split("\n")[0], 'import lib_hello, LibClient from "example.com/lib";');
+  // After new: classes, with a constructor call, and no interfaces.
+  const created = await complete(MAIN, "x = new |");
+  const newClient = created.find((i) => i.label.label === "LibClient" && i.additionalTextEdits);
+  assert.strictEqual(newClient.insertText.value, "LibClient($0)");
+  assert.ok(!created.some((i) => i.label.label === "LibHandler"), "interfaces can't be made with new");
+  // Where a type goes, interfaces too.
+  const typed = labels(await complete(MAIN, "function f(Lib| x): void {}"));
+  assert.ok(typed.includes("LibHandler"), typed.join(","));
 });
 
 test("general completion: variables, own declarations, keywords", async () => {

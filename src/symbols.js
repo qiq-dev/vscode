@@ -50,6 +50,12 @@ class Project {
   constructor(readFile) {
     this.readFile = readFile || ((file) => fs.promises.readFile(file, "utf8").catch(() => null));
     this.modFiles = new Map();
+    /** file -> {text, declarations}: importableFiles parses a file again
+     * only when its text changes. */
+    this.declarationCache = new Map();
+    /** file -> {time, files}: importableFiles' answer, reused for a moment
+     * so that typing doesn't walk the module trees on every keystroke. */
+    this.importableCache = new Map();
   }
 
   /** The nearest qiq.mod at or above `directory`: {root, module, requires, replaces}. */
@@ -67,9 +73,11 @@ class Project {
     return result;
   }
 
-  /** Forgets cached qiq.mod files (after one changes). */
+  /** Forgets cached qiq.mod files (after one changes), and the importable
+   * files found with them. */
   forget() {
     this.modFiles.clear();
+    this.importableCache.clear();
   }
 
   /** The file an import refers to: {kind: "std", path} for the standard
@@ -131,6 +139,66 @@ class Project {
     return { functions, classes, target };
   }
 
+  /** The files `file` could import from, for completion that adds the
+   * import: every library file of its own module and of the modules its
+   * qiq.mod requires (downloaded, or replaced with a directory). Each is
+   * {importPath, own, functions, classes}, the names it declares (private
+   * ones too: `own` says whether the file is in the same module, which may
+   * import them). Program files, with top-level code, can't be imported, so
+   * they're left out, as are tests and other modules' internal/ files. */
+  async importableFiles(file, maxAge = 2000) {
+    const cached = this.importableCache.get(file);
+    if (cached && Date.now() - cached.time < maxAge) return cached.files;
+    const files = await this.findImportableFiles(file);
+    this.importableCache.set(file, { time: Date.now(), files });
+    return files;
+  }
+
+  async findImportableFiles(file) {
+    const mod = await this.mainModFor(file);
+    if (!mod || !mod.module) return [];
+    const roots = [{ module: mod.module, root: mod.root, own: true }];
+    for (const [required, version] of mod.requires) {
+      const replacement = mod.replaces.get(required);
+      const root = replacement ? path.resolve(mod.root, replacement) : path.join(cacheDirectory(), `${required}@${version}`);
+      roots.push({ module: required, root, own: false });
+    }
+    const results = [];
+    for (const { module, root, own } of roots) {
+      for (const source of await libraryFiles(root, !own)) {
+        if (source === file) continue;
+        const declarations = await this.declarationsOf(source);
+        if (!declarations) continue;
+        const relative = path.relative(root, source).slice(0, -".qiq".length).split(path.sep).join("/");
+        // The module's main file, named after its last part, is imported
+        // by the module path alone.
+        const importPath = relative === module.split("/").pop() ? module : `${module}/${relative}`;
+        results.push({ importPath, own, ...declarations });
+      }
+    }
+    return results;
+  }
+
+  /** The functions and classes a library file declares, or null for a
+   * program file (or one that can't be read). */
+  async declarationsOf(file) {
+    const text = await this.readFile(file);
+    if (text === null) return null;
+    const cached = this.declarationCache.get(file);
+    if (cached && cached.text === text) return cached.declarations;
+    const context = new Context(this, file, text);
+    let declarations = null;
+    if (!hasTopLevelCode(text, context.document)) {
+      const functions = new Map();
+      const classes = new Map();
+      for (const fn of context.document.functions) if (!fn.name.startsWith("__") && !fn.extern) functions.set(fn.name, fileFunction(fn, file, context));
+      for (const cls of context.document.classes) classes.set(cls.name, fileClass(cls, file, context));
+      declarations = { functions, classes };
+    }
+    this.declarationCache.set(file, { text, declarations });
+    return declarations;
+  }
+
   /** A Context for a file. `text` is its contents if already known. `depth`
    * limits how far imports of imports are followed. */
   async contextFor(file, text, depth = 2) {
@@ -140,6 +208,64 @@ class Project {
     await context.loadImports(depth);
     return context;
   }
+}
+
+/** The .qiq files under a module's `root` that could be imported: not
+ * tests, hidden directories, directories that are modules of their own
+ * (with a qiq.mod), or, for another module, its internal/ directories. At
+ * most `limit` files, so a huge tree doesn't slow completion down. */
+async function libraryFiles(root, external, limit = 2000) {
+  const files = [];
+  const visit = async (directory, isRoot) => {
+    if (files.length >= limit) return;
+    const entries = await fs.promises.readdir(directory, { withFileTypes: true }).catch(() => []);
+    if (!isRoot && entries.some((entry) => entry.isFile() && entry.name === "qiq.mod")) return;
+    for (const entry of entries) {
+      if (entry.name.startsWith(".") || files.length >= limit) continue;
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === "node_modules" || (external && entry.name === "internal")) continue;
+        await visit(full, false);
+      } else if (entry.name.endsWith(".qiq") && !entry.name.endsWith("_test.qiq")) {
+        files.push(full);
+      }
+    }
+  };
+  await visit(root, true);
+  return files.sort();
+}
+
+/** Whether a file has top-level statements (it's a program), which an
+ * import of it would be an error: a `;` outside every declaration, other
+ * than an import's, or a `{` that isn't a function's or class's body
+ * (outside parentheses, where `= {}` can be a parameter's default). */
+function hasTopLevelCode(text, document) {
+  const masked = analysis.mask(text);
+  const depth = analysis.depths(masked);
+  const bodyEnds = new Set([...document.functions, ...document.classes].map((declaration) => declaration.bodyEnd));
+  const importLines = new Set(document.imports.map((entry) => entry.start));
+  let lineStart = 0;
+  let parentheses = 0;
+  for (let i = 0; i < masked.length; i++) {
+    const c = masked[i];
+    if (c === "\n") {
+      lineStart = i + 1;
+      continue;
+    }
+    if (depth[i] !== 0) continue;
+    if (c === "(") parentheses++;
+    else if (c === ")") parentheses = Math.max(0, parentheses - 1);
+    if (parentheses > 0) continue;
+    if (c === ";") {
+      const line = masked.slice(lineStart, i);
+      if (importLines.has(lineStart) || /^\s*import\b/.test(line) || /\bextern\s+function\b/.test(line)) continue;
+      // An import whose names span lines.
+      if (document.imports.some((entry) => entry.start <= i && i <= entry.end)) continue;
+      return true;
+    }
+    if (c === "{" && !bodyEnds.has(analysis.matching(masked, i))) return true;
+  }
+  return false;
 }
 
 /** A stdlib function in the common shape: {name, params, returns, doc, module, origin}. */
@@ -609,4 +735,4 @@ class Context {
   }
 }
 
-module.exports = { Project, Context, STDLIB, parseModFile, cacheDirectory, stdlibFunction, stdlibClass, stdlibClassNamed };
+module.exports = { Project, Context, STDLIB, parseModFile, cacheDirectory, stdlibFunction, stdlibClass, stdlibClassNamed, hasTopLevelCode, libraryFiles };

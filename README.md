@@ -33,6 +33,13 @@ plus highlighting for `qiq.mod` and `qiq.sum`.
     adds `import file_get_contents from "std/file";`, or adds the name to an
     existing import from `std/file`. Prelude functions such as `trim` and
     `len` need no import.
+  - **Modules, with auto-import**: the functions and classes of your
+    module's other files, and of the modules in `qiq.mod` (downloaded, or
+    replaced with a directory), are offered too, with their import path.
+    Choosing `yaml_parse` adds `import yaml_parse from
+    "github.com/qiq-dev/yaml";`. Another module's private names and
+    `internal/` files aren't offered, nor are tests or programs (files with
+    top-level code), which can't be imported.
   - **Members after `->` and `?->`**, worked out from declared types,
     through chains such as `basket->first()->name`, `user?->address?->city`,
     and `items[0]->`, across files and modules, including inherited members

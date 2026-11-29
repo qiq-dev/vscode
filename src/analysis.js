@@ -1170,6 +1170,7 @@ function callAt(text, offset) {
 }
 
 module.exports = {
+  depths,
   fstringSpans,
   KEYWORDS,
   PRIMITIVES,

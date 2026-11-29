@@ -224,6 +224,45 @@ function stdlibItems(document, context, wanted) {
   return items;
 }
 
+/** Names that need an import, each with an edit that adds it: the standard
+ * library's, then the functions and classes of this module's other files
+ * and of the modules its qiq.mod requires (see Project.importableFiles). A
+ * name already imported or declared here isn't offered again, and another
+ * module's private names aren't offered at all. */
+async function importableItems(document, context, wanted) {
+  const items = stdlibItems(document, context, wanted);
+  const files = await project.importableFiles(document.uri.fsPath).catch(() => []);
+  const imported = new Set(context.imported.keys());
+  const declared = new Set([...context.document.functions.map((f) => f.name), ...context.document.classes.map((c) => c.name)]);
+  // Names every file has (the prelude) can't be imported, or redeclared.
+  const builtIn = (name) => (STDLIB.functions[name] && !STDLIB.functions[name].module) || (STDLIB.classes[name] && !STDLIB.classes[name].module);
+  const offered = (name, symbol, file) => (file.own || !symbol.private) && !imported.has(name) && !declared.has(name) && !builtIn(name);
+  for (const file of files) {
+    if (wanted.functions) {
+      for (const [name, fn] of file.functions) {
+        if (!offered(name, fn, file)) continue;
+        const item = functionItem(fn, "5", { description: file.importPath });
+        item.additionalTextEdits = [importEdit(document, context, name, file.importPath)];
+        items.push(item);
+      }
+    }
+    if (wanted.classes) {
+      for (const [name, cls] of file.classes) {
+        if (!offered(name, cls, file)) continue;
+        if (wanted.construct && (cls.kind === "interface" || cls.kind === "enum" || cls.abstract)) continue;
+        const item = classItem(cls, "5", { description: file.importPath });
+        item.additionalTextEdits = [importEdit(document, context, name, file.importPath)];
+        if (wanted.construct) {
+          item.insertText = new vscode.SnippetString(`${name}($0)`);
+          item.command = triggerHints;
+        }
+        items.push(item);
+      }
+    }
+  }
+  return items;
+}
+
 /** Every class this file can name: its own, imported, and the prelude's. */
 function knownClasses(context) {
   const result = new Map();
@@ -241,7 +280,7 @@ function knownFunctions(context) {
   return result;
 }
 
-function generalItems(document, context, offset) {
+async function generalItems(document, context, offset) {
   const items = [];
   for (const variable of context.variablesAt(offset)) {
     const item = new vscode.CompletionItem({ label: variable.name, description: variable.type || "" }, variable.name === "this" ? Kind.Keyword : Kind.Variable);
@@ -253,7 +292,7 @@ function generalItems(document, context, offset) {
     items.push(functionItem(fn, fn.origin === "file" ? "1" : "3"));
   }
   for (const [alias, cls] of knownClasses(context)) items.push(classItem(cls, cls.origin === "file" ? "1" : "3", { alias }));
-  items.push(...stdlibItems(document, context, { functions: true, classes: true }));
+  items.push(...(await importableItems(document, context, { functions: true, classes: true })));
   for (const keyword of analysis.KEYWORDS) {
     const item = new vscode.CompletionItem(keyword, Kind.Keyword);
     item.sortText = "2" + keyword;
@@ -431,7 +470,7 @@ const completionProvider = {
           item.command = triggerHints;
           items.push(item);
         }
-        items.push(...stdlibItems(document, context, { classes: true, construct: true }));
+        items.push(...(await importableItems(document, context, { classes: true, construct: true })));
         return items;
       }
       case "bound": {
@@ -444,13 +483,13 @@ const completionProvider = {
           items.push(item);
         }
         for (const [alias, cls] of knownClasses(context)) items.push(classItem(cls, "1", { alias }));
-        items.push(...stdlibItems(document, context, { classes: true }));
+        items.push(...(await importableItems(document, context, { classes: true })));
         return items;
       }
       case "type": {
         const items = [];
         for (const [alias, cls] of knownClasses(context)) items.push(classItem(cls, "0", { alias }));
-        items.push(...stdlibItems(document, context, { classes: true }));
+        items.push(...(await importableItems(document, context, { classes: true })));
         return items;
       }
       default:
