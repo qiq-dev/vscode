@@ -916,6 +916,28 @@
    "module": "std/math",
    "category": "Math"
   },
+  "dot": {
+   "name": "dot",
+   "params": [
+    {
+     "name": "a",
+     "type": "double[]",
+     "default": null,
+     "doc": "The first array."
+    },
+    {
+     "name": "b",
+     "type": "double[]",
+     "default": null,
+     "doc": "The second array, as long as the first."
+    }
+   ],
+   "returns": "double",
+   "summary": "Dot product of two arrays",
+   "doc": "Returns the sum of `a[i] * b[i]`, the dot product. It's much faster than a loop that adds into one sum, which can't use the CPU's vector instructions, because changing the order of the additions would change the result. `dot` adds in a different order, in eight sums at once, so its result can differ from such a loop's in the last bits, as numpy's `dot` can. It's the same on every computer, at every `--cpu` level.",
+   "module": "std/math",
+   "category": "Math"
+  },
   "sin": {
    "name": "sin",
    "params": [
