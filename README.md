@@ -73,9 +73,9 @@ plus highlighting for `qiq.mod` and `qiq.sum`.
   your files and in modules.
 - **Outline** of a file's classes, members, and functions.
 - **Formatting**: Format Document (and `editor.formatOnSave`) runs
-  `qiq fmt` on the file, which fixes indentation and spacing in the standard
-  style. Code the compiler can't read is left as it is, with the reason in
-  the status bar. This needs a qiq release after 0.8.0.
+  `qiq fmt` on the file, which fixes indentation, spacing, and long lines
+  in the standard style. Code the compiler can't read is left as it is,
+  with the reason in the status bar. This needs a qiq release after 0.8.0.
 
 Imports resolve the way the compiler resolves them: relative paths, your
 module's path from `qiq.mod`, required modules (from a `replace` directory or
