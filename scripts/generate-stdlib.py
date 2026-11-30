@@ -155,6 +155,23 @@ def type_params(text):
     return names, bounds
 
 
+def joined_declarations(lines):
+    """`lines`, with each method declaration that `qiq fmt` split over
+    several (a long parameter list) joined back into one line: until its
+    parentheses close and it reaches its body's `{` or, without a body, `;`."""
+    result = []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        if MEMBER_START.match(line):
+            while index < len(lines) and (line.count("(") > line.count(")") or not re.search(r"[{;]", line)):
+                line += " " + lines[index].strip()
+                index += 1
+        result.append(line)
+    return result
+
+
 def parse_member(line):
     """(modifiers, name, parameter text, return type, type parameter text)
     for a method line, or None."""
@@ -183,7 +200,7 @@ def classes():
     """Public classes and their public members, from the stdlib's .qiq files."""
     result = {}
     for file, module in MODULES:
-        lines = open(os.path.join(REPO, "stdlib", file)).read().split("\n")
+        lines = joined_declarations(open(os.path.join(REPO, "stdlib", file)).read().split("\n"))
         comment = []
         current = None
         depth = 0

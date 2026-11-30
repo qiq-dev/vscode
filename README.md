@@ -81,7 +81,7 @@ plus highlighting for `qiq.mod` and `qiq.sum`.
 - **Formatting**: Format Document (and `editor.formatOnSave`) runs
   `qiq fmt` on the file, which fixes indentation, spacing, and long lines
   in the standard style. Code the compiler can't read is left as it is,
-  with the reason in the status bar. This needs a qiq release after 0.8.0.
+  with the reason in the status bar. This needs qiq 0.9.0 or later.
 
 Imports resolve the way the compiler resolves them: relative paths, your
 module's path from `qiq.mod`, required modules (from a `replace` directory or
@@ -89,12 +89,12 @@ the module cache, `~/.cache/qiq/mod`), and `std/` paths.
 
 ## Installing
 
-1. Download the `.vsix` file (for example `qiq-0.8.0.vsix`) from the
+1. Download the `.vsix` file (for example `qiq-0.9.0.vsix`) from the
    [releases page](https://github.com/qiq-dev/vscode/releases).
 2. Install it:
 
    ```sh
-   code --install-extension qiq-0.8.0.vsix
+   code --install-extension qiq-0.9.0.vsix
    ```
 
    Or, in VS Code, open the Extensions view, click the **...** menu at the
