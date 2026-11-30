@@ -61,7 +61,10 @@ const vscode = {
       return this;
     }
   },
-  TextEdit: { insert: (position, newText) => ({ range: new Range(position, position), newText }) },
+  TextEdit: {
+    insert: (position, newText) => ({ range: new Range(position, position), newText }),
+    replace: (range, newText) => ({ range, newText }),
+  },
   Hover: class {
     constructor(contents, range) {
       this.contents = contents;
@@ -100,6 +103,7 @@ const vscode = {
     registerSignatureHelpProvider: (selector, provider) => (providers.signature = provider),
     registerDefinitionProvider: (selector, provider) => (providers.definition = provider),
     registerDocumentSymbolProvider: (selector, provider) => (providers.symbols = provider),
+    registerDocumentFormattingEditProvider: (selector, provider) => (providers.formatting = provider),
     createDiagnosticCollection: () => ({
       set: (uri, diagnostics) => problems.set(uri.toString(), diagnostics),
       delete: (uri) => problems.delete(uri.toString()),
@@ -112,7 +116,7 @@ const vscode = {
     }
   },
   DiagnosticSeverity: { Error: 0 },
-  window: { showWarningMessage: (message) => (handlers.warning = message) },
+  window: { showWarningMessage: (message) => (handlers.warning = message), setStatusBarMessage: (message) => (handlers.status = message) },
   workspace: {
     textDocuments: [],
     getConfiguration: () => ({ get: (key, fallback) => (key in settings ? settings[key] : fallback) }),
@@ -186,7 +190,7 @@ function applyEdits(text, document, edits) {
   let result = text;
   for (const edit of [...edits].sort((a, b) => document.offsetAt(b.range.start) - document.offsetAt(a.range.start))) {
     const offset = document.offsetAt(edit.range.start);
-    result = result.slice(0, offset) + edit.newText + result.slice(offset);
+    result = result.slice(0, offset) + edit.newText + result.slice(document.offsetAt(edit.range.end));
   }
   return result;
 }
@@ -567,6 +571,20 @@ test("compile errors as you type", async () => {
   assert.strictEqual(there[0].range.start.line, 2);
   assert.deepStrictEqual(await edit(file, 'print("ok");\n'), []);
   assert.ok(!problems.has(vscode.Uri.file(path.join(root, "check/lib.qiq")).toString()));
+});
+
+test("formatting with qiq fmt", async () => {
+  if (!QIQ) return console.log("     (skipped: build qiq first)");
+  settings.path = QIQ;
+  const file = path.join(root, "format/main.qiq");
+  const source = "int x=1+2;\nif(x>2){\nprint(x);\n}\n";
+  const [edit] = await providers.formatting.provideDocumentFormattingEdits(documentOf(file, source));
+  assert.strictEqual(applyEdits(source, documentOf(file, source), [edit]), "int x = 1 + 2;\nif (x>2) {\n    print(x);\n}\n");
+  const formatted = "print(1);\n";
+  assert.deepStrictEqual(await providers.formatting.provideDocumentFormattingEdits(documentOf(file, formatted)), []);
+  // Code qiq can't read is left alone, and the reason shown.
+  assert.deepStrictEqual(await providers.formatting.provideDocumentFormattingEdits(documentOf(file, "print((1);\n")), []);
+  assert.match(handlers.status, /^qiq: can't format: /);
 });
 
 (async () => {

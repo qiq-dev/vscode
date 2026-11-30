@@ -4,6 +4,7 @@
 "use strict";
 
 const { spawn } = require("child_process");
+const fs = require("fs");
 const path = require("path");
 
 /** Reads the compiler's error output, `qiq: <file>:<line>:<column>: <message>`
@@ -81,4 +82,29 @@ function check(qiq, file, text, timeout = 10000) {
   });
 }
 
-module.exports = { parseError, quotedOnLine, check };
+/** Runs `qiq fmt --stdin` on `text`. Resolves to the formatted text, or
+ * rejects with the reason it can't be formatted (as qiq says it, without
+ * the `qiq: ` prefix), or with ENOENT when qiq can't be run. */
+function format(qiq, file, text, timeout = 10000) {
+  return new Promise((resolve, reject) => {
+    // An unsaved file's directory may not exist: spawn would fail with ENOENT.
+    const directory = path.dirname(file);
+    const child = spawn(qiq, ["fmt", "--stdin"], { cwd: fs.existsSync(directory) ? directory : undefined, timeout });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => (stdout += chunk));
+    child.stderr.on("data", (chunk) => (stderr += chunk));
+    child.on("error", reject);
+    child.on("close", (code, signal) => {
+      if (signal) reject(new Error(`qiq fmt was stopped (${signal})`));
+      else if (code !== 0) reject(new Error(stderr.trim().replace(/^qiq: /, "") || `qiq fmt exited with ${code}`));
+      else resolve(stdout);
+    });
+    child.stdin.on("error", () => {});
+    child.stdin.end(text);
+  });
+}
+
+module.exports = { parseError, quotedOnLine, check, format };

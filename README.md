@@ -72,6 +72,10 @@ plus highlighting for `qiq.mod` and `qiq.sum`.
 - **Go to definition** for functions, classes, methods, and properties in
   your files and in modules.
 - **Outline** of a file's classes, members, and functions.
+- **Formatting**: Format Document (and `editor.formatOnSave`) runs
+  `qiq fmt` on the file, which fixes indentation and spacing in the standard
+  style. Code the compiler can't read is left as it is, with the reason in
+  the status bar. This needs a qiq release after 0.8.0.
 
 Imports resolve the way the compiler resolves them: relative paths, your
 module's path from `qiq.mod`, required modules (from a `replace` directory or
@@ -95,8 +99,8 @@ To update, install the newer `.vsix` the same way. It replaces the old
 version.
 
 Highlighting, completion, hovers and the other editor features work on their
-own. To see compile errors as you type, the `qiq` executable also needs to be
-on your `PATH`. If it isn't, set `qiq.path` to where it is (see
+own. To see compile errors as you type and to format files, the `qiq`
+executable also needs to be on your `PATH`. If it isn't, set `qiq.path` to where it is (see
 [Settings](#settings)).
 
 ## Development
@@ -133,7 +137,7 @@ JavaScript.
 | `snippets/qiq.json` | Snippets |
 | `src/analysis.js` | Reads qiq source: declarations, scopes, expressions, the completion context |
 | `src/symbols.js` | Imports, modules, and the standard library; types of expressions |
-| `src/diagnostics.js` | Runs `qiq check` and reads the error it reports |
+| `src/diagnostics.js` | Runs `qiq check` and reads the error it reports, and runs `qiq fmt` |
 | `src/extension.js` | The VS Code providers and compile errors |
 | `data/stdlib.json` | The standard library: generated, don't edit |
 
@@ -148,7 +152,7 @@ without optimizing or linking, and reads the error it prints.
 
 | Setting | Default | |
 |---|---|---|
-| `qiq.path` | `qiq` | The qiq executable used to check for errors |
+| `qiq.path` | `qiq` | The qiq executable used to check for errors and format files |
 | `qiq.diagnostics.enabled` | `true` | Show compile errors as you type |
 
 ### The standard library data

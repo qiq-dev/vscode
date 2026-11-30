@@ -71,7 +71,7 @@
         "qiq.path": {
           "type": "string",
           "default": "qiq",
-          "description": "The qiq executable used to check for compile errors."
+          "description": "The qiq executable used to check for compile errors and to format files."
         },
         "qiq.diagnostics.enabled": {
           "type": "boolean",

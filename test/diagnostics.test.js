@@ -4,7 +4,7 @@
 "use strict";
 
 const assert = require("assert");
-const { parseError, quotedOnLine, check } = require("../src/diagnostics");
+const { parseError, quotedOnLine, check, format } = require("../src/diagnostics");
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -57,6 +57,7 @@ test("finding what an error message quotes", () => {
 
 test("a missing executable rejects", async () => {
   await assert.rejects(check("/nonexistent/qiq", "/tmp/main.qiq", ""), { code: "ENOENT" });
+  await assert.rejects(format("/nonexistent/qiq", "/tmp/main.qiq", ""), { code: "ENOENT" });
 });
 
 (async () => {

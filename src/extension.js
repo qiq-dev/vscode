@@ -823,6 +823,25 @@ class Checker {
   }
 }
 
+/** Format Document (and format on save): the whole file, by `qiq fmt`. */
+const formattingProvider = {
+  async provideDocumentFormattingEdits(document) {
+    const qiq = vscode.workspace.getConfiguration(LANGUAGE).get("path", "qiq") || "qiq";
+    const text = document.getText();
+    let formatted;
+    try {
+      formatted = await diagnostics.format(qiq, document.uri.fsPath, text);
+    } catch (failure) {
+      const reason = failure.code === "ENOENT" ? `'${qiq}' was not found. Set "qiq.path" to the qiq executable` : failure.message;
+      vscode.window.setStatusBarMessage(`qiq: can't format: ${reason}`, 5000);
+      return [];
+    }
+    if (formatted === text) return [];
+    const end = document.lineAt(document.lineCount - 1).range.end;
+    return [vscode.TextEdit.replace(new vscode.Range(new vscode.Position(0, 0), end), formatted)];
+  },
+};
+
 function activate(extension) {
   const checker = new Checker();
   const selector = { language: LANGUAGE };
@@ -832,6 +851,7 @@ function activate(extension) {
     vscode.languages.registerSignatureHelpProvider(selector, signatureProvider, { triggerCharacters: ["(", ","], retriggerCharacters: [" "] }),
     vscode.languages.registerDefinitionProvider(selector, definitionProvider),
     vscode.languages.registerDocumentSymbolProvider(selector, symbolProvider),
+    vscode.languages.registerDocumentFormattingEditProvider(selector, formattingProvider),
     vscode.workspace.onDidSaveTextDocument((document) => {
       if (path.basename(document.uri.fsPath) === "qiq.mod") project.forget();
       contexts.clear();
