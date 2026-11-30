@@ -263,6 +263,39 @@ async function importableItems(document, context, wanted) {
   return items;
 }
 
+/** Where `name` can be imported from, when this file doesn't have it: the
+ * standard library's module, then this module's other files and the
+ * required modules' (as importableItems offers them). Each is {kind,
+ * symbol, importPath}, the symbol with `module` set to its import path. */
+async function importablesNamed(document, context, name) {
+  if (context.imported.has(name)) return [];
+  if (context.document.functions.some((f) => f.name === name) || context.document.classes.some((c) => c.name === name)) return [];
+  const stdFunction = STDLIB.functions[name];
+  const stdClass = STDLIB.classes[name];
+  // The prelude's names need no import.
+  if ((stdFunction && !stdFunction.module) || (stdClass && !stdClass.module)) return [];
+  const found = [];
+  const add = (kind, symbol, importPath) => {
+    if (!found.some((entry) => entry.importPath === importPath)) found.push({ kind, symbol: { ...symbol, module: importPath }, importPath });
+  };
+  if (stdFunction) add("function", stdlibFunction(stdFunction), stdFunction.module);
+  if (stdClass) add("class", stdlibClass(stdClass), stdClass.module);
+  const files = await project.importableFiles(document.uri.fsPath).catch(() => []);
+  for (const file of files) {
+    const fn = file.functions.get(name);
+    if (fn && (file.own || !fn.private)) add("function", fn, file.importPath);
+    const cls = file.classes.get(name);
+    if (cls && (file.own || !cls.private)) add("class", cls, file.importPath);
+  }
+  return found;
+}
+
+/** The first function or class (`kind`) named `name` that could be imported. */
+async function importableNamed(document, context, name, kind) {
+  const found = (await importablesNamed(document, context, name)).find((entry) => entry.kind === kind);
+  return found ? found.symbol : null;
+}
+
 /** Every class this file can name: its own, imported, and the prelude's. */
 function knownClasses(context) {
   const result = new Map();
@@ -538,9 +571,10 @@ async function symbolAt(document, position) {
   }
   const cls = context.findClass(word);
   if (cls) return { kind: "class", symbol: cls, range };
-  // A standard library name that isn't imported yet.
-  if (STDLIB.functions[word]) return { kind: "function", symbol: stdlibFunction(STDLIB.functions[word]), range };
-  if (STDLIB.classes[word]) return { kind: "class", symbol: stdlibClass(STDLIB.classes[word]), range };
+  // A name that isn't imported yet: the standard library's, or one of this
+  // module's or a required module's.
+  const [importable, ...others] = await importablesNamed(document, context, word);
+  if (importable) return { kind: importable.kind, symbol: importable.symbol, range, others: others.map((entry) => entry.importPath) };
   return null;
 }
 
@@ -553,6 +587,11 @@ function addTypeArguments(markdown, found, prefix) {
   markdown.appendCodeblock(prefix + appliedSignature(found.symbol, typeArgs), LANGUAGE);
 }
 
+/** For a name that isn't imported and that more than one file exports. */
+function alsoIn(markdown, found) {
+  if (found.others && found.others.length) markdown.appendMarkdown(`\n\nAlso in ${found.others.map((path) => `\`"${path}"\``).join(", ")}.`);
+}
+
 const hoverProvider = {
   async provideHover(document, position) {
     const found = await symbolAt(document, position);
@@ -561,10 +600,14 @@ const hoverProvider = {
       case "function": {
         const markdown = functionDocs(found.symbol);
         addTypeArguments(markdown, found, "function ");
+        alsoIn(markdown, found);
         return new vscode.Hover(markdown, found.range);
       }
-      case "class":
-        return new vscode.Hover(classDocs(found.symbol), found.range);
+      case "class": {
+        const markdown = classDocs(found.symbol);
+        alsoIn(markdown, found);
+        return new vscode.Hover(markdown, found.range);
+      }
       case "method":
       case "property": {
         const markdown = memberDocs(found.symbol, found.owner.name);
@@ -606,7 +649,7 @@ const signatureProvider = {
     const last = parts[parts.length - 1];
     if (call.isNew || last.kind === "new") {
       const className = last.name;
-      const cls = context.findClass(className) || (STDLIB.classes[className] && stdlibClass(STDLIB.classes[className]));
+      const cls = context.findClass(className) || (await importableNamed(document, context, className, "class"));
       if (!cls) return null;
       const constructor = context.members(cls, "own").methods.find((m) => m.name === "__construct");
       name = className;
@@ -620,7 +663,7 @@ const signatureProvider = {
         params = functionTypeParams(variable.type);
         returns = analysis.functionReturnType(variable.type);
       } else {
-        const fn = context.findFunction(last.name) || (STDLIB.functions[last.name] && stdlibFunction(STDLIB.functions[last.name]));
+        const fn = context.findFunction(last.name) || (await importableNamed(document, context, last.name, "function"));
         if (!fn) return null;
         name = fn.name;
         params = fn.params;
@@ -842,6 +885,36 @@ const formattingProvider = {
   },
 };
 
+/** Quick fixes: "Import name from path" for a name the file uses without
+ * importing it, wherever it can be imported from. */
+const codeActionProvider = {
+  async provideCodeActions(document, range, codeActionContext) {
+    const word = document.getWordRangeAtPosition(range.start, /[A-Za-z_][A-Za-z0-9_]*/);
+    if (!word) return [];
+    const text = document.getText();
+    const start = document.offsetAt(word.start);
+    if (analysis.lexicalContext(text, start).kind !== "code") return [];
+    const name = text.slice(start, document.offsetAt(word.end));
+    const context = await contextFor(document);
+    const before = context.document.masked.slice(0, start).replace(/\s+$/, "");
+    // A member's name, or a variable's.
+    if (before.endsWith("->") || before.endsWith("::")) return [];
+    if (context.variablesAt(start).some((v) => v.name === name)) return [];
+    if (context.findFunction(name) || context.findClass(name)) return [];
+    const places = await importablesNamed(document, context, name);
+    const diagnostics = ((codeActionContext && codeActionContext.diagnostics) || []).filter((d) => d.message.includes(`'${name}'`));
+    return places.map((place) => {
+      const action = new vscode.CodeAction(`Import ${name} from "${place.importPath}"`, vscode.CodeActionKind.QuickFix);
+      const edit = importEdit(document, context, name, place.importPath);
+      action.edit = new vscode.WorkspaceEdit();
+      action.edit.insert(document.uri, edit.range.start, edit.newText);
+      action.isPreferred = places.length === 1;
+      if (diagnostics.length) action.diagnostics = diagnostics;
+      return action;
+    });
+  },
+};
+
 function activate(extension) {
   const checker = new Checker();
   const selector = { language: LANGUAGE };
@@ -852,6 +925,7 @@ function activate(extension) {
     vscode.languages.registerDefinitionProvider(selector, definitionProvider),
     vscode.languages.registerDocumentSymbolProvider(selector, symbolProvider),
     vscode.languages.registerDocumentFormattingEditProvider(selector, formattingProvider),
+    vscode.languages.registerCodeActionsProvider(selector, codeActionProvider, { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }),
     vscode.workspace.onDidSaveTextDocument((document) => {
       if (path.basename(document.uri.fsPath) === "qiq.mod") project.forget();
       contexts.clear();

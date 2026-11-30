@@ -97,6 +97,20 @@ const vscode = {
     }
   },
   Uri: { file: (fsPath) => ({ fsPath, toString: () => "file://" + fsPath }) },
+  CodeAction: class {
+    constructor(title, kind) {
+      Object.assign(this, { title, kind });
+    }
+  },
+  CodeActionKind: { QuickFix: "quickfix" },
+  WorkspaceEdit: class {
+    constructor() {
+      this.edits = [];
+    }
+    insert(uri, position, newText) {
+      this.edits.push({ range: new Range(position, position), newText });
+    }
+  },
   languages: {
     registerCompletionItemProvider: (selector, provider) => (providers.completion = provider),
     registerHoverProvider: (selector, provider) => (providers.hover = provider),
@@ -104,6 +118,7 @@ const vscode = {
     registerDefinitionProvider: (selector, provider) => (providers.definition = provider),
     registerDocumentSymbolProvider: (selector, provider) => (providers.symbols = provider),
     registerDocumentFormattingEditProvider: (selector, provider) => (providers.formatting = provider),
+    registerCodeActionsProvider: (selector, provider) => (providers.codeActions = provider),
     createDiagnosticCollection: () => ({
       set: (uri, diagnostics) => problems.set(uri.toString(), diagnostics),
       delete: (uri) => problems.delete(uri.toString()),
@@ -436,6 +451,61 @@ test("completion with auto-import from module files and required modules", async
   assert.ok(typed.includes("LibHandler"), typed.join(","));
 });
 
+test("names that aren't imported yet: hovers, definitions, hints, and quick fixes", async () => {
+  const hover = async (source) => {
+    const { document, position } = at(MAIN, source);
+    return providers.hover.provideHover(document, position);
+  };
+  // A required module's function: its docs and where to import it from.
+  const hello = await hover("print(lib_hel|lo(\"x\"));");
+  assert.ok(hello.contents.value.includes("function lib_hello(string name): string"), hello.contents.value);
+  assert.ok(hello.contents.value.includes("Says hello."), hello.contents.value);
+  assert.ok(hello.contents.value.includes('import lib_hello from "example.com/lib";'), hello.contents.value);
+  // This module's own file, private names included; and classes.
+  assert.ok((await hover("print(hel|per());")).contents.value.includes('"example.com/shop/models/item"'));
+  assert.ok((await hover("LibCl|ient c = new LibClient();")).contents.value.includes("class LibClient"));
+  // Not another module's private names; and the standard library still works.
+  assert.strictEqual(await hover("print(lib_sec|ret());"), null);
+  assert.ok((await hover("print(file_get_con|tents(\"a\"));")).contents.value.includes('"std/file"'));
+  // Go to definition, in the module's file.
+  const target = at(MAIN, "print(lib_sh|out(\"x\"));");
+  const location = await providers.definition.provideDefinition(target.document, target.position);
+  assert.strictEqual(location.uri.fsPath, path.join(root, "deps/lib/util/text.qiq"));
+  // Parameter hints, for a call and for new.
+  const hints = async (source) => {
+    const { document, position } = at(MAIN, source);
+    return providers.signature.provideSignatureHelp(document, position);
+  };
+  assert.strictEqual((await hints("print(lib_hello(|));")).signatures[0].label, "lib_hello(string name): string");
+  assert.strictEqual((await hints("x = new LibClient(|);")).signatures[0].label, 'LibClient(string url = "")');
+  // Quick fixes that add the import.
+  const fixes = async (source) => {
+    const { document, position, text } = at(MAIN, source);
+    const actions = await providers.codeActions.provideCodeActions(document, new Range(position, position), { diagnostics: [] });
+    return { actions, apply: (action) => applyEdits(text, document, action.edit.edits) };
+  };
+  const shout = await fixes('import lib_hello from "example.com/lib";\nprint(lib_sh|out("x"));\n');
+  assert.deepStrictEqual(shout.actions.map((a) => a.title), ['Import lib_shout from "example.com/lib/util/text"']);
+  assert.ok(shout.actions[0].isPreferred);
+  assert.strictEqual(shout.apply(shout.actions[0]).split("\n")[1], 'import lib_shout from "example.com/lib/util/text";');
+  // An existing import from the same path gets the name.
+  const client = await fixes('import lib_hello from "example.com/lib";\nx = new LibCl|ient();\n');
+  assert.strictEqual(client.apply(client.actions[0]).split("\n")[0], 'import lib_hello, LibClient from "example.com/lib";');
+  // Standard library names too.
+  const file = await fixes('print(file_get_con|tents("a"));\n');
+  assert.strictEqual(file.apply(file.actions[0]).split("\n")[0], 'import file_get_contents from "std/file";');
+  // Nothing for names in scope, members, the prelude, or unknown names.
+  for (const source of [
+    'import lib_hello from "example.com/lib";\nprint(lib_hel|lo("x"));',
+    "function lib_shout(): int { return 1; }\nprint(lib_sh|out());",
+    "x->lib_hel|lo();",
+    "print(tr|im(\" a \"));",
+    "print(nothing_li|ke_it());",
+  ]) {
+    assert.deepStrictEqual((await fixes(source)).actions, [], source);
+  }
+});
+
 test("general completion: variables, own declarations, keywords", async () => {
   const items = await complete(MAIN, "function total(int a): int {\n    int sum = 0;\n    return |;\n}\nstring topLevel = \"\";");
   const names = labels(items);
@@ -579,7 +649,7 @@ test("formatting with qiq fmt", async () => {
   const file = path.join(root, "format/main.qiq");
   const source = "int x=1+2;\nif(x>2){\nprint(x);\n}\n";
   const [edit] = await providers.formatting.provideDocumentFormattingEdits(documentOf(file, source));
-  assert.strictEqual(applyEdits(source, documentOf(file, source), [edit]), "int x = 1 + 2;\nif (x>2) {\n    print(x);\n}\n");
+  assert.strictEqual(applyEdits(source, documentOf(file, source), [edit]), "int x = 1 + 2;\nif (x > 2) {\n    print(x);\n}\n");
   const formatted = "print(1);\n";
   assert.deepStrictEqual(await providers.formatting.provideDocumentFormattingEdits(documentOf(file, formatted)), []);
   // Code qiq can't read is left alone, and the reason shown.

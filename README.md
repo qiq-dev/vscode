@@ -71,6 +71,12 @@ plus highlighting for `qiq.mod` and `qiq.sum`.
   after a query's SQL (`db->query(sql, ...values)`).
 - **Go to definition** for functions, classes, methods, and properties in
   your files and in modules.
+- **Names that aren't imported yet**: a function or class that the
+  standard library, your module's other files, or a required module
+  exports still gets its hover (which says how to import it), go to
+  definition, and parameter hints. A quick fix (the lightbulb, or
+  Ctrl+.) adds the import: "Import yaml_parse from
+  "github.com/qiq-dev/yaml"", one for each place that exports the name.
 - **Outline** of a file's classes, members, and functions.
 - **Formatting**: Format Document (and `editor.formatOnSave`) runs
   `qiq fmt` on the file, which fixes indentation, spacing, and long lines
