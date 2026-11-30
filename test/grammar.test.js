@@ -252,7 +252,7 @@ int t = ok ? 1 : 2;
   }
 
   const mod = await grammarFor(path.join(__dirname, "..", "syntaxes", "qiq-mod.tmLanguage.json"), "source.qiq-mod");
-  const modScope = scopes(mod, "module example.com/app\n\nqiq 0.1\n\nrequire (\n    github.com/ada/web v1.4.2\n    github.com/lin/slug v0.3.0 // indirect\n)\nreplace github.com/ada/web => ../web\ngithub.com/ada/web v1.4.2 h1:P3wFdtmx=");
+  const modScope = scopes(mod, "module example.com/app\n\nqiq 0.1\n\nrequire (\n    github.com/ada/web v1.4.2\n    github.com/lin/slug v0.3.0 // indirect\n)\nreplace github.com/ada/web => ../web\ncommand migrate ./migrations/main.qiq\ngithub.com/ada/web v1.4.2 h1:P3wFdtmx=");
   for (const [text, occurrence, want] of [
     ["module", 1, "keyword.other.directive.qiq-mod"],
     ["example.com/app", 1, "entity.name.module.qiq-mod"],
@@ -262,6 +262,9 @@ int t = ok ? 1 : 2;
     ["=>", 1, "keyword.operator.arrow.qiq-mod"],
     ["../web", 1, "string.unquoted.path.qiq-mod"],
     ["h1:", 1, "constant.other.hash.qiq-mod"],
+    ["command", 1, "keyword.other.directive.qiq-mod"],
+    ["migrate", 1, "entity.name.function.command.qiq-mod"],
+    ["./migrations/main.qiq", 1, "string.unquoted.path.qiq-mod"],
   ]) {
     const got = modScope(text, occurrence);
     if (got !== want) {
@@ -269,7 +272,7 @@ int t = ok ? 1 : 2;
       console.log(`FAIL qiq.mod '${text}' #${occurrence}: ${got}, expected ${want}`);
     }
   }
-  const total = expected.length + 8;
+  const total = expected.length + 11;
   console.log(`${total - failed} of ${total} scopes as expected`);
   process.exitCode = failed ? 1 : 0;
 })();

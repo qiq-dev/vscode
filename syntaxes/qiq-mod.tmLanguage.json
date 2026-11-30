@@ -5,7 +5,8 @@
   "patterns": [
     { "match": "//\\s*indirect\\s*$", "name": "comment.line.double-slash.indirect.qiq-mod" },
     { "match": "//.*$", "name": "comment.line.double-slash.qiq-mod" },
-    { "match": "^\\s*(module|qiq|require|replace)\\b", "captures": { "1": { "name": "keyword.other.directive.qiq-mod" } } },
+    { "match": "^\\s*(command)\\s+([A-Za-z][A-Za-z0-9_:-]*)(?=\\s)", "captures": { "1": { "name": "keyword.other.directive.qiq-mod" }, "2": { "name": "entity.name.function.command.qiq-mod" } } },
+    { "match": "^\\s*(module|qiq|require|replace|command)\\b", "captures": { "1": { "name": "keyword.other.directive.qiq-mod" } } },
     { "match": "=>", "name": "keyword.operator.arrow.qiq-mod" },
     { "match": "\\bv[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?\\b", "name": "constant.numeric.version.qiq-mod" },
     { "match": "\\bh1:[A-Za-z0-9+/=]+", "name": "constant.other.hash.qiq-mod" },
