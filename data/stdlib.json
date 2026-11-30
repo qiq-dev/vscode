@@ -7109,6 +7109,52 @@
      ],
      "returns": "T",
      "doc": "The first row of a query read into an object of the class the result is used as, as in `User user = db->queryOneAs(sql, ...);`, or null when there is none."
+    },
+    {
+     "name": "insertAs",
+     "static": false,
+     "params": [
+      {
+       "name": "table",
+       "type": "string",
+       "default": null
+      },
+      {
+       "name": "object",
+       "type": "T",
+       "default": null
+      },
+      {
+       "name": "key",
+       "type": "string",
+       "default": "\"id\""
+      }
+     ],
+     "returns": "void",
+     "doc": "Inserts an object as a row of `table`, a column for each public property. A key property left at 0 (or null) is left out, for the database to choose, and set to the id it chose."
+    },
+    {
+     "name": "updateAs",
+     "static": false,
+     "params": [
+      {
+       "name": "table",
+       "type": "string",
+       "default": null
+      },
+      {
+       "name": "object",
+       "type": "T",
+       "default": null
+      },
+      {
+       "name": "key",
+       "type": "string",
+       "default": "\"id\""
+      }
+     ],
+     "returns": "int",
+     "doc": "Sets the row whose key column has the object's key value to the object's other public properties, and returns the number of rows it changed."
     }
    ]
   },

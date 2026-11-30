@@ -275,6 +275,10 @@ COMPILER_METHODS = {
          "Runs a query and reads each row into an object of the class the result is used as, as in `User[] users = db->queryAs(sql, ...);`: through its constructor, by parameter name, or its public properties."),
         ("queryOneAs", [{"name": "sql", "type": "string", "default": None}, {"name": "values", "type": "...", "default": None, "variadic": True}], "T",
          "The first row of a query read into an object of the class the result is used as, as in `User user = db->queryOneAs(sql, ...);`, or null when there is none."),
+        ("insertAs", [{"name": "table", "type": "string", "default": None}, {"name": "object", "type": "T", "default": None}, {"name": "key", "type": "string", "default": "\"id\""}], "void",
+         "Inserts an object as a row of `table`, a column for each public property. A key property left at 0 (or null) is left out, for the database to choose, and set to the id it chose."),
+        ("updateAs", [{"name": "table", "type": "string", "default": None}, {"name": "object", "type": "T", "default": None}, {"name": "key", "type": "string", "default": "\"id\""}], "int",
+         "Sets the row whose key column has the object's key value to the object's other public properties, and returns the number of rows it changed."),
     ],
     "Cursor": [
         ("nextAs", [], "T", "The next row read into an object of the class the result is used as, as in `Event event = rows->nextAs();`, or null after the last."),
