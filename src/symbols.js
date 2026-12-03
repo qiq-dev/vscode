@@ -697,6 +697,8 @@ class Context {
     for (const step of rest) {
       if (!current || !current.type) return null;
       if (step.kind === "index") {
+        // A slice, `text[1:4]` or `items[:2]`, is the same type as what it slices.
+        if (analysis.isSlice(step.index || "")) continue;
         // A tuple's value at a constant index has that position's type.
         const tuple = analysis.tupleElements(current.type);
         const type = tuple ? (/^\d+$/.test(step.index || "") ? tuple[Number(step.index)] : null) : analysis.elementTypes(current.type)[1];

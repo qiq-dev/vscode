@@ -124,6 +124,11 @@ string u = \`/(\\w)+/\`;
 string g = f"Hi {user->name}: {total:.2f} {{x}} {A::b} {len({"k" => 1})}!";
 string h = f"{n == 1 ? "" : "s"} {ok ? price : 0.0:.1f}";
 int t = ok ? 1 : 2;
+string head = text[lo:hi] + text[:cut] + text[ok ? 1 : 0:end];
+if (finished) return;
+else while (busy) busy--;
+foreach (items as item) total += ord(item) + str_split(item)[0][1:];
+bool digit = ctype_digit(item[0]);
 `;
 
 (async () => {
@@ -241,6 +246,18 @@ int t = ok ? 1 : 2;
     ["return", 1, "keyword.control.qiq"],
     ["true", 1, "constant.language.qiq"],
     ["&&", 1, "keyword.operator.logical.qiq"],
+    // A slice's bounds are values, not named arguments: text[lo:hi].
+    ["lo", 1, "source.qiq"],
+    ["hi", 1, "source.qiq"],
+    ["cut", 1, "source.qiq"],
+    ["end", 1, "source.qiq"],
+    // Bodies without braces.
+    ["return", 3, "keyword.control.qiq"],
+    ["else", 1, "keyword.control.qiq"],
+    ["while", 1, "keyword.control.qiq"],
+    ["ord", 1, "entity.name.function.call.qiq"],
+    ["str_split", 1, "entity.name.function.call.qiq"],
+    ["ctype_digit", 1, "entity.name.function.call.qiq"],
   ];
   let failed = 0;
   for (const [text, occurrence, want] of expected) {

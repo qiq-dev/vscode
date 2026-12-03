@@ -375,6 +375,35 @@ test("type parameter bounds and inferred type arguments", async () => {
   assert.strictEqual(analysis.completionContext("int a = b < c ? d : ", 20).kind, "general");
 });
 
+test("indexing and slicing strings and arrays", async () => {
+  assert.strictEqual(analysis.isSlice("0:4"), true);
+  assert.strictEqual(analysis.isSlice(":"), true);
+  assert.strictEqual(analysis.isSlice("i > 0 ? 1 : 0:3"), true, "a ternary, then the slice's colon");
+  assert.strictEqual(analysis.isSlice("i > 0 ? 1 : 0"), false, "only a ternary");
+  assert.strictEqual(analysis.isSlice("Box::size()"), false);
+  assert.strictEqual(analysis.isSlice("f(text: 1)"), false, "a named argument is in brackets");
+  assert.strictEqual(analysis.isSlice("a?->b ?? 0"), false);
+  const text = "class P { public string name; }\nstring s = \"hello\";\nint[] xs = [1];\nP[] ps = [];\n";
+  const typeOf = async (expression) => {
+    const source = text + expression;
+    const context = await new Project().contextFor(path.join(os.tmpdir(), "qiq-slices.qiq"), source);
+    return context.typeOfExpression(text.length, source.length, source.length)?.type;
+  };
+  assert.strictEqual(await typeOf("s[0]"), "char");
+  assert.strictEqual(await typeOf("s[1:3]"), "string");
+  assert.strictEqual(await typeOf("s[:2][0]"), "char");
+  assert.strictEqual(await typeOf("xs[1:]"), "int[]");
+  assert.strictEqual(await typeOf("xs[0]"), "int");
+  assert.strictEqual(await typeOf("ps[1:][0]->name"), "string");
+  // A foreach without braces still declares its variable for its body.
+  const body = text + "foreach (ps as p) total += len(p->name);\nforeach (s as c) if (ctype_digit(c)) print(c";
+  const context = await new Project().contextFor(path.join(os.tmpdir(), "qiq-slices.qiq"), body);
+  assert.strictEqual(context.typeOfExpression(body.length - 1, body.length, body.length)?.type, "char");
+  const pBody = text + "foreach (ps as p)\n    print(p";
+  const pContext = await new Project().contextFor(path.join(os.tmpdir(), "qiq-slices.qiq"), pBody);
+  assert.strictEqual(pContext.typeOfExpression(pBody.length - 1, pBody.length, pBody.length)?.type, "P");
+});
+
 test("tuples", async () => {
   assert.deepStrictEqual(analysis.tupleElements("(int, Box<int, string>, (bool, char))"), ["int", "Box<int, string>", "(bool, char)"]);
   assert.strictEqual(analysis.tupleElements("(function(int): int)"), null, "grouping isn't a tuple");

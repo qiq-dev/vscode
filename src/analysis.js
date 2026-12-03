@@ -822,6 +822,27 @@ function tupleElements(type) {
   return elements.length >= 2 ? elements : null;
 }
 
+/** Whether the text inside `[...]` is a slice, `start:end`: it has a colon
+ * outside brackets that isn't a ternary's (`a ? b : c`) or part of `::`.
+ * `index` is masked, so strings don't count. */
+function isSlice(index) {
+  let depth = 0;
+  let ternaries = 0;
+  for (let i = 0; i < index.length; i++) {
+    const c = index[i];
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if (depth > 0) continue;
+    else if (c === "?" && !"?-".includes(index[i + 1] || "") && index[i - 1] !== "?") ternaries++;
+    else if (c === ":" && index[i + 1] === ":") i++;
+    else if (c === ":") {
+      if (ternaries === 0) return true;
+      ternaries--;
+    }
+  }
+  return false;
+}
+
 /** The key and value types of a foreach over a value of type `type`. */
 function elementTypes(type, collectionText) {
   if (!type) {
@@ -1171,6 +1192,7 @@ function callAt(text, offset) {
 
 module.exports = {
   depths,
+  isSlice,
   fstringSpans,
   KEYWORDS,
   PRIMITIVES,

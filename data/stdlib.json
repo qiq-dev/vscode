@@ -66,7 +66,7 @@
    ],
    "returns": "string",
    "summary": "Return part of a string",
-   "doc": "Returns the characters of `text` starting at `start`, at most `length` of them. Positions and lengths count characters, not bytes, following PHP's rules for negative values.",
+   "doc": "Returns the characters of `text` starting at `start`, at most `length` of them. Positions and lengths count characters, not bytes, following PHP's rules for negative values. `text[start:end]` is shorter for a slice by position (see Indexing and slicing).",
    "module": null,
    "category": "Strings"
   },
@@ -407,6 +407,188 @@
    "returns": "string",
    "summary": "Join array elements with a string",
    "doc": "Joins the strings in `pieces` with `separator` between each pair.",
+   "module": null,
+   "category": "Strings"
+  },
+  "str_split": {
+   "name": "str_split",
+   "params": [
+    {
+     "name": "text",
+     "type": "string",
+     "default": null,
+     "doc": "The string to split."
+    },
+    {
+     "name": "length",
+     "type": "int",
+     "default": "1",
+     "doc": "The number of characters in each piece."
+    }
+   ],
+   "returns": "string[]",
+   "summary": "Split a string into pieces of equal length",
+   "doc": "Returns `text` in pieces of `length` characters, in order; the last piece holds what's left, so it may be shorter. Characters, not bytes, are counted, so `\"é\"` stays whole (PHP's `mb_str_split`). To go through a string one character at a time, `foreach` over it gives its `char`s without making an array.",
+   "module": null,
+   "category": "Strings"
+  },
+  "ord": {
+   "name": "ord",
+   "params": [
+    {
+     "name": "text",
+     "type": "string|char",
+     "default": null,
+     "doc": "A character, or a string whose first character is used."
+    }
+   ],
+   "returns": "int",
+   "summary": "The Unicode code point of a character",
+   "doc": "Returns the Unicode code point of `text`'s first character: `ord('a')` is `97` and `ord('é')` is `233`, as PHP's `mb_ord` gives (PHP's `ord` gives the first byte instead). It takes a `char` as well as a `string`. `to_int('7')` is the value of a digit, `7`; `ord('7')` is its code point, `55`.",
+   "module": null,
+   "category": "Strings"
+  },
+  "chr": {
+   "name": "chr",
+   "params": [
+    {
+     "name": "codePoint",
+     "type": "int",
+     "default": null,
+     "doc": "A Unicode code point, from 1 to 1114111."
+    }
+   ],
+   "returns": "char",
+   "summary": "The character with a Unicode code point",
+   "doc": "Returns the character whose Unicode code point is `codePoint`, the reverse of ord: `chr(97)` is `'a'`, and `chr(233)` is `'é'`. Unlike PHP's `chr`, which makes one byte, it returns a whole character (PHP's `mb_chr`).",
+   "module": null,
+   "category": "Strings"
+  },
+  "ctype_digit": {
+   "name": "ctype_digit",
+   "params": [
+    {
+     "name": "text",
+     "type": "string|char",
+     "default": null,
+     "doc": "The text to check, or a single character."
+    }
+   ],
+   "returns": "bool",
+   "summary": "Check for digits",
+   "doc": "Returns whether `text` isn't empty and every character in it is a digit, `0` to `9`. Like PHP's, it recognizes ASCII characters only, so any other character makes it `false`. It takes a `char` as well as a `string`.",
+   "module": null,
+   "category": "Strings"
+  },
+  "ctype_alpha": {
+   "name": "ctype_alpha",
+   "params": [
+    {
+     "name": "text",
+     "type": "string|char",
+     "default": null,
+     "doc": "The text to check, or a single character."
+    }
+   ],
+   "returns": "bool",
+   "summary": "Check for letters",
+   "doc": "Returns whether `text` isn't empty and every character in it is an ASCII letter, `a` to `z` or `A` to `Z`. Like PHP's, it recognizes ASCII characters only, so any other character makes it `false`. It takes a `char` as well as a `string`.",
+   "module": null,
+   "category": "Strings"
+  },
+  "ctype_alnum": {
+   "name": "ctype_alnum",
+   "params": [
+    {
+     "name": "text",
+     "type": "string|char",
+     "default": null,
+     "doc": "The text to check, or a single character."
+    }
+   ],
+   "returns": "bool",
+   "summary": "Check for letters and digits",
+   "doc": "Returns whether `text` isn't empty and every character in it is an ASCII letter or a digit. Like PHP's, it recognizes ASCII characters only, so any other character makes it `false`. It takes a `char` as well as a `string`.",
+   "module": null,
+   "category": "Strings"
+  },
+  "ctype_space": {
+   "name": "ctype_space",
+   "params": [
+    {
+     "name": "text",
+     "type": "string|char",
+     "default": null,
+     "doc": "The text to check, or a single character."
+    }
+   ],
+   "returns": "bool",
+   "summary": "Check for whitespace",
+   "doc": "Returns whether `text` isn't empty and every character in it is a space, tab (`\\\\t`), newline (`\\\\n`), carriage return (`\\\\r`), vertical tab, or form feed. Like PHP's, it recognizes ASCII characters only, so any other character makes it `false`. It takes a `char` as well as a `string`.",
+   "module": null,
+   "category": "Strings"
+  },
+  "ctype_upper": {
+   "name": "ctype_upper",
+   "params": [
+    {
+     "name": "text",
+     "type": "string|char",
+     "default": null,
+     "doc": "The text to check, or a single character."
+    }
+   ],
+   "returns": "bool",
+   "summary": "Check for uppercase letters",
+   "doc": "Returns whether `text` isn't empty and every character in it is an uppercase ASCII letter, `A` to `Z`. Like PHP's, it recognizes ASCII characters only, so any other character makes it `false`. It takes a `char` as well as a `string`.",
+   "module": null,
+   "category": "Strings"
+  },
+  "ctype_lower": {
+   "name": "ctype_lower",
+   "params": [
+    {
+     "name": "text",
+     "type": "string|char",
+     "default": null,
+     "doc": "The text to check, or a single character."
+    }
+   ],
+   "returns": "bool",
+   "summary": "Check for lowercase letters",
+   "doc": "Returns whether `text` isn't empty and every character in it is a lowercase ASCII letter, `a` to `z`. Like PHP's, it recognizes ASCII characters only, so any other character makes it `false`. It takes a `char` as well as a `string`.",
+   "module": null,
+   "category": "Strings"
+  },
+  "ctype_xdigit": {
+   "name": "ctype_xdigit",
+   "params": [
+    {
+     "name": "text",
+     "type": "string|char",
+     "default": null,
+     "doc": "The text to check, or a single character."
+    }
+   ],
+   "returns": "bool",
+   "summary": "Check for hexadecimal digits",
+   "doc": "Returns whether `text` isn't empty and every character in it is a hexadecimal digit: `0` to `9`, `a` to `f`, or `A` to `F`. Like PHP's, it recognizes ASCII characters only, so any other character makes it `false`. It takes a `char` as well as a `string`.",
+   "module": null,
+   "category": "Strings"
+  },
+  "ctype_punct": {
+   "name": "ctype_punct",
+   "params": [
+    {
+     "name": "text",
+     "type": "string|char",
+     "default": null,
+     "doc": "The text to check, or a single character."
+    }
+   ],
+   "returns": "bool",
+   "summary": "Check for punctuation",
+   "doc": "Returns whether `text` isn't empty and every character in it is printable punctuation: an ASCII character that isn't a letter, a digit, or whitespace, such as `!`, `+`, or `{`. Like PHP's, it recognizes ASCII characters only, so any other character makes it `false`. It takes a `char` as well as a `string`.",
    "module": null,
    "category": "Strings"
   },
@@ -1436,7 +1618,7 @@
    ],
    "returns": "T[]",
    "summary": "Part of an array",
-   "doc": "Returns a new array of the elements from `offset`, as PHP's `array_slice`. Offsets and lengths beyond the array are clamped to it, so the result can be empty but there's no error.",
+   "doc": "Returns a new array of the elements from `offset`, as PHP's `array_slice`. Offsets and lengths beyond the array are clamped to it, so the result can be empty but there's no error. `array[start:end]` slices by position instead (see Slicing).",
    "module": null,
    "category": "Arrays"
   },
@@ -3733,14 +3915,14 @@
    "params": [
     {
      "name": "value",
-     "type": "byte|bool|double|string",
+     "type": "byte|bool|double|string|char",
      "default": null,
      "doc": "The value to convert."
     }
    ],
    "returns": "int",
    "summary": "Convert a value to an int",
-   "doc": "Converts `value` to an `int`: a `byte` widens; `true` is `1` and `false` is `0`; a `double` is truncated toward zero; a `string` must be a whole int such as `\"-42\"` (an optional sign, then digits, with no spaces).",
+   "doc": "Converts `value` to an `int`: a `byte` widens; `true` is `1` and `false` is `0`; a `double` is truncated toward zero; a `string` must be a whole int such as `\"-42\"` (an optional sign, then digits, with no spaces); a `char` must be a digit, and is its value: `to_int('7')` is `7`.",
    "module": null,
    "category": "Conversions"
   },
@@ -3804,7 +3986,7 @@
    ],
    "returns": "void",
    "summary": "Write values to standard output",
-   "doc": "Writes its arguments on one line, separated by single spaces, followed by a newline. `print` is a statement built into the language, so it can't be passed around or redeclared.",
+   "doc": "Writes its arguments separated by single spaces, and nothing after them: the line stays open, so the next `print` continues it. Use println to end the line, or put `\"\\n\"` in the text. `print` is a statement built into the language, so it can't be passed around or redeclared.",
    "module": null,
    "category": "Output"
   },
@@ -3819,8 +4001,8 @@
     }
    ],
    "returns": "void",
-   "summary": "Write values to standard output, one per line",
-   "doc": "Writes each of its arguments as print writes it, each on its own line. With one value or none, it's the same as `print`. Like `print`, it's a statement built into the language.",
+   "summary": "Write values to standard output, then end the line",
+   "doc": "Writes its arguments as print does, separated by single spaces, then a newline. With no arguments it writes an empty line. Like `print`, it's a statement built into the language.",
    "module": null,
    "category": "Output"
   }
@@ -5568,7 +5750,7 @@
    "final": true,
    "abstract": false,
    "module": "std/net",
-   "doc": "A URL, as RFC 3986 defines it: like Go's net/url URL, but immutable, as DateTime is: the methods that change something give a new Url.  Url search = Url::parse(\"https://api.example.com/v1/\")->resolve(\"search\")->withQuery(\"q\", \"café\"); print(search); // https://api.example.com/v1/search?q=caf%C3%A9  The parts it returns are unescaped (path(), query(name), ...), except rawPath() and rawQuery(); the ones it's given are escaped as each part needs. Printing a Url, or to_string, gives it in full.",
+   "doc": "A URL, as RFC 3986 defines it: like Go's net/url URL, but immutable, as DateTime is: the methods that change something give a new Url.  Url search = Url::parse(\"https://api.example.com/v1/\")->resolve(\"search\")->withQuery(\"q\", \"café\"); println(search); // https://api.example.com/v1/search?q=caf%C3%A9  The parts it returns are unescaped (path(), query(name), ...), except rawPath() and rawQuery(); the ones it's given are escaped as each part needs. Printing a Url, or to_string, gives it in full.",
    "properties": [],
    "methods": [
     {
