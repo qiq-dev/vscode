@@ -6970,6 +6970,162 @@
     }
    ]
   },
+  "SealingKey": {
+   "name": "SealingKey",
+   "kind": "class",
+   "extends": null,
+   "typeParams": [],
+   "typeBounds": {},
+   "interfaces": [],
+   "final": true,
+   "abstract": false,
+   "module": "std/crypto",
+   "doc": "A private key for opening sealed boxes. Keep it secret: anyone with it can read what was sealed to its public key.",
+   "properties": [],
+   "methods": [
+    {
+     "name": "generate",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [],
+     "returns": "SealingKey",
+     "doc": "A new random key."
+    },
+    {
+     "name": "fromBytes",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "bytes",
+       "type": "byte[]",
+       "default": null
+      }
+     ],
+     "returns": "SealingKey",
+     "doc": "The key toBytes() gave: 32 bytes. Throws InvalidArgumentException for any other length."
+    },
+    {
+     "name": "toBytes",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "byte[]",
+     "doc": "The key as 32 bytes (X-Wing's seed), to store it."
+    },
+    {
+     "name": "publicKey",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "SealingPublicKey",
+     "doc": "The public key that seals data for this key, to give to others."
+    },
+    {
+     "name": "open",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "sealed",
+       "type": "byte[]",
+       "default": null
+      }
+     ],
+     "returns": "byte[]",
+     "doc": "The data in `sealed`, from SealingPublicKey's seal. Throws CryptoException if it was sealed for another key, or changed."
+    },
+    {
+     "name": "openText",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "sealed",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "string",
+     "doc": "The text in `sealed`, from sealText."
+    }
+   ]
+  },
+  "SealingPublicKey": {
+   "name": "SealingPublicKey",
+   "kind": "class",
+   "extends": null,
+   "typeParams": [],
+   "typeBounds": {},
+   "interfaces": [],
+   "final": true,
+   "abstract": false,
+   "module": "std/crypto",
+   "doc": "A public key, which seals data so that only its private key can open it.",
+   "properties": [],
+   "methods": [
+    {
+     "name": "fromBytes",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "bytes",
+       "type": "byte[]",
+       "default": null
+      }
+     ],
+     "returns": "SealingPublicKey",
+     "doc": "The key toBytes() gave: 1216 bytes. Throws InvalidArgumentException if it isn't one."
+    },
+    {
+     "name": "toBytes",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "byte[]",
+     "doc": "The key as 1216 bytes: ML-KEM-768's public key, then X25519's."
+    },
+    {
+     "name": "seal",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "data",
+       "type": "byte[]",
+       "default": null
+      }
+     ],
+     "returns": "byte[]",
+     "doc": "`data` sealed so that only this key's private key can open it. The same data seals differently every time."
+    },
+    {
+     "name": "sealText",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "string",
+     "doc": "`text` sealed, as URL-safe base64 without padding."
+    }
+   ]
+  },
   "Row": {
    "name": "Row",
    "kind": "class",
