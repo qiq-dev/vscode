@@ -3405,7 +3405,7 @@
    "summary": "Compute a string's MD5 digest",
    "doc": "Returns the MD5 digest of `text` as 32 lowercase hex digits, like PHP's `md5`. The same as `hash(\"md5\", text)`.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
   },
   "sha1": {
    "name": "sha1",
@@ -3421,7 +3421,7 @@
    "summary": "Compute a string's SHA-1 digest",
    "doc": "Returns the SHA-1 digest of `text` as 40 lowercase hex digits, like PHP's `sha1`. The same as `hash(\"sha1\", text)`.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
   },
   "hash": {
    "name": "hash",
@@ -3443,7 +3443,7 @@
    "summary": "Compute a string's digest with a chosen algorithm",
    "doc": "Returns the digest of `text` as lowercase hex, like PHP's `hash`.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
   },
   "hash_hmac": {
    "name": "hash_hmac",
@@ -3471,7 +3471,7 @@
    "summary": "Compute an HMAC",
    "doc": "Returns the HMAC of `text` with `key` as lowercase hex, like PHP's `hash_hmac`, with the arguments in the same order. An HMAC shows that a message came from someone who knows the key and wasn't changed on the way, which is how webhooks and many APIs sign requests.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
   },
   "hash_bytes": {
    "name": "hash_bytes",
@@ -3493,7 +3493,7 @@
    "summary": "Compute the raw digest of bytes",
    "doc": "Returns the digest of `data` as bytes, like PHP's `hash` with `binary` set. Use it for data that isn't text, such as a file read with `file_get_bytes`, and where a raw digest is needed; bin2hex turns it into hex.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
   },
   "bin2hex": {
    "name": "bin2hex",
@@ -3509,7 +3509,7 @@
    "summary": "Write bytes as hex",
    "doc": "Returns `data` as lowercase hex, two digits per byte, like PHP's `bin2hex`.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
   },
   "base64_encode": {
    "name": "base64_encode",
@@ -3525,7 +3525,7 @@
    "summary": "Encode text as base64",
    "doc": "Returns `text` in base64 (RFC 4648), with the standard alphabet and `=` padding, like PHP's `base64_encode`.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
   },
   "base64_encode_bytes": {
    "name": "base64_encode_bytes",
@@ -3541,7 +3541,7 @@
    "summary": "Encode bytes as base64",
    "doc": "Returns `data` in base64, as `base64_encode` does for text. Use it for binary data such as images, keys, and digests.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
   },
   "base64_decode": {
    "name": "base64_decode",
@@ -3557,7 +3557,7 @@
    "summary": "Decode base64 into text",
    "doc": "Returns the text that `text` encodes. The standard and the URL-safe alphabets are both accepted (`+` or `-`, `/` or `_`), whitespace and line breaks are skipped, and the `=` padding may be left out. The bytes it decodes to must be UTF-8 text.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
   },
   "base64_decode_bytes": {
    "name": "base64_decode_bytes",
@@ -3573,7 +3573,7 @@
    "summary": "Decode base64 into bytes",
    "doc": "Returns the bytes that `text` encodes, accepting what `base64_decode` accepts. Use it for binary data, and for the parts of a JWT, which use the URL-safe alphabet without padding.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
   },
   "bcrypt_hash": {
    "name": "bcrypt_hash",
@@ -3595,7 +3595,7 @@
    "summary": "Hash a password for storing, with bcrypt",
    "doc": "Returns a bcrypt hash of `password` with a new random salt, in the form PHP's `password_hash` makes: 60 characters starting `$2y$` and the cost, as in `$2y$12$`. The salt and cost are part of the hash, so store the hash and nothing else, and check a password against it with bcrypt_verify. Hashing the same password twice gives different hashes.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
   },
   "bcrypt_verify": {
    "name": "bcrypt_verify",
@@ -3617,7 +3617,133 @@
    "summary": "Check a password against a bcrypt hash",
    "doc": "Returns whether `password` is the password `hash` was made from, like PHP's `password_verify`. It hashes `password` again with the hash's salt and cost, so it takes as long as `bcrypt_hash` did, and compares the results in a way that takes the same time however much of them matches.",
    "module": "std/crypto",
-   "category": "Hashing and encoding"
+   "category": "Hashing and encryption"
+  },
+  "random_bytes": {
+   "name": "random_bytes",
+   "params": [
+    {
+     "name": "length",
+     "type": "int",
+     "default": null,
+     "doc": "How many bytes: 0 or more."
+    }
+   ],
+   "returns": "byte[]",
+   "summary": "Random bytes for keys and tokens",
+   "doc": "Returns `length` random bytes from the operating system's secure random number generator, like PHP's `random_bytes`. Use them for encryption keys, session tokens, and anything else someone mustn't guess.",
+   "module": "std/crypto",
+   "category": "Hashing and encryption"
+  },
+  "hash_equals": {
+   "name": "hash_equals",
+   "params": [
+    {
+     "name": "known",
+     "type": "string",
+     "default": null,
+     "doc": "The value you computed, such as the HMAC you expect."
+    },
+    {
+     "name": "given",
+     "type": "string",
+     "default": null,
+     "doc": "The value someone sent."
+    }
+   ],
+   "returns": "bool",
+   "summary": "Compare secrets without leaking them through timing",
+   "doc": "Returns whether `known` and `given` are equal, like PHP's `hash_equals`, taking the same time however much of them matches. `==` stops at the first difference, so someone who can time the answers could guess a signature or token a character at a time. The time depends only on the length of `given`.",
+   "module": "std/crypto",
+   "category": "Hashing and encryption"
+  },
+  "encrypt": {
+   "name": "encrypt",
+   "params": [
+    {
+     "name": "key",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The key: 32 bytes, such as `random_bytes(32)`."
+    },
+    {
+     "name": "data",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The data to encrypt."
+    }
+   ],
+   "returns": "byte[]",
+   "summary": "Encrypt bytes with AES-256-GCM",
+   "doc": "Returns `data` encrypted and sealed with `key`, which decrypt turns back into the data. Anyone without the key can't read it, and can't change it without `decrypt` noticing. A random nonce is chosen for each call, so encrypting the same data twice gives different results. See Encryption for the format.",
+   "module": "std/crypto",
+   "category": "Hashing and encryption"
+  },
+  "decrypt": {
+   "name": "decrypt",
+   "params": [
+    {
+     "name": "key",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The key it was encrypted with: 32 bytes."
+    },
+    {
+     "name": "sealed",
+     "type": "byte[]",
+     "default": null,
+     "doc": "What `encrypt` returned."
+    }
+   ],
+   "returns": "byte[]",
+   "summary": "Decrypt what encrypt made",
+   "doc": "Returns the data `sealed` was made from by encrypt with `key`. It checks the seal first, so data that was changed, even by one bit, or encrypted with another key, throws `CryptoException` rather than decrypting to garbage.",
+   "module": "std/crypto",
+   "category": "Hashing and encryption"
+  },
+  "encrypt_text": {
+   "name": "encrypt_text",
+   "params": [
+    {
+     "name": "key",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The key: 32 bytes, such as `random_bytes(32)`."
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "default": null,
+     "doc": "The text to encrypt."
+    }
+   ],
+   "returns": "string",
+   "summary": "Encrypt text into a string",
+   "doc": "Returns `text` encrypted with encrypt, as URL-safe base64 without padding (`-` and `_` instead of `+` and `/`), so it can go in a cookie, a URL, or a form field as it is. decrypt_text turns it back into the text.",
+   "module": "std/crypto",
+   "category": "Hashing and encryption"
+  },
+  "decrypt_text": {
+   "name": "decrypt_text",
+   "params": [
+    {
+     "name": "key",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The key it was encrypted with: 32 bytes."
+    },
+    {
+     "name": "sealed",
+     "type": "string",
+     "default": null,
+     "doc": "What `encrypt_text` returned."
+    }
+   ],
+   "returns": "string",
+   "summary": "Decrypt what encrypt_text made",
+   "doc": "Returns the text encrypt_text encrypted into `sealed` with `key`.",
+   "module": "std/crypto",
+   "category": "Hashing and encryption"
   },
   "argv": {
    "name": "argv",
@@ -4395,6 +4521,20 @@
    "abstract": false,
    "module": null,
    "doc": "CSV (std/csv) is malformed, such as a quoted field that's never closed, or doesn't fit what it's read into: a missing column, or a value that isn't a number where one is needed. The message names the line.",
+   "properties": [],
+   "methods": []
+  },
+  "CryptoException": {
+   "name": "CryptoException",
+   "kind": "class",
+   "extends": "Exception",
+   "typeParams": [],
+   "typeBounds": {},
+   "interfaces": [],
+   "final": false,
+   "abstract": false,
+   "module": null,
+   "doc": "decrypt (std/crypto) was given the wrong key, or data that was changed after encrypt made it, or that encrypt didn't make.",
    "properties": [],
    "methods": []
   },
@@ -6678,6 +6818,155 @@
      "params": [],
      "returns": "function(Request, ResponseWriter): void",
      "doc": "The router as a handler, for http_serve and the http_* wrappers."
+    }
+   ]
+  },
+  "PrivateKey": {
+   "name": "PrivateKey",
+   "kind": "class",
+   "extends": null,
+   "typeParams": [],
+   "typeBounds": {},
+   "interfaces": [],
+   "final": true,
+   "abstract": false,
+   "module": "std/crypto",
+   "doc": "A private key, which signs data; its public key checks the signatures. Keep it secret: anyone with it can sign as you.",
+   "properties": [],
+   "methods": [
+    {
+     "name": "generate",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [],
+     "returns": "PrivateKey",
+     "doc": "A new random P-256 elliptic curve key."
+    },
+    {
+     "name": "fromPem",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "pem",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "PrivateKey",
+     "doc": "The key in `pem`, such as \"-----BEGIN PRIVATE KEY-----\" from `openssl genpkey`, or \"-----BEGIN EC PRIVATE KEY-----\" or \"RSA PRIVATE KEY\". Throws InvalidArgumentException if it isn't a private key, is encrypted with a password, or isn't a P-256 or RSA key."
+    },
+    {
+     "name": "toPem",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "string",
+     "doc": "The key as PEM, to store it: \"-----BEGIN EC PRIVATE KEY-----\" or \"-----BEGIN RSA PRIVATE KEY-----\"."
+    },
+    {
+     "name": "publicKey",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "PublicKey",
+     "doc": "The public key that checks this key's signatures, to give to others."
+    },
+    {
+     "name": "type",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "string",
+     "doc": "\"EC\" or \"RSA\"."
+    },
+    {
+     "name": "sign",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "data",
+       "type": "byte[]",
+       "default": null
+      }
+     ],
+     "returns": "byte[]",
+     "doc": "The signature of `data`: 64 bytes (r then s) for an EC key, which signs the same data the same way every time (RFC 6979), or the key's size in bytes for RSA."
+    }
+   ]
+  },
+  "PublicKey": {
+   "name": "PublicKey",
+   "kind": "class",
+   "extends": null,
+   "typeParams": [],
+   "typeBounds": {},
+   "interfaces": [],
+   "final": true,
+   "abstract": false,
+   "module": "std/crypto",
+   "doc": "A public key, which checks signatures made by its private key.",
+   "properties": [],
+   "methods": [
+    {
+     "name": "fromPem",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "pem",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "PublicKey",
+     "doc": "The key in `pem`: \"-----BEGIN PUBLIC KEY-----\". Throws InvalidArgumentException if it isn't one, or isn't a P-256 or RSA key."
+    },
+    {
+     "name": "toPem",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "string",
+     "doc": "The key as PEM: \"-----BEGIN PUBLIC KEY-----\"."
+    },
+    {
+     "name": "type",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "string",
+     "doc": "\"EC\" or \"RSA\"."
+    },
+    {
+     "name": "verify",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "data",
+       "type": "byte[]",
+       "default": null
+      },
+      {
+       "name": "signature",
+       "type": "byte[]",
+       "default": null
+      }
+     ],
+     "returns": "bool",
+     "doc": "Whether `signature` is this key's private key's signature of `data`. False for a signature of other data, by another key, or that isn't one at all."
     }
    ]
   },
