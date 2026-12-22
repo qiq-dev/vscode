@@ -3314,6 +3314,12 @@
      "type": "int",
      "default": "1",
      "doc": "How many requests each worker serves at once. With more than `1`, each request is a task, so a worker serves other requests while a handler waits for a database, another service, or a slow client; see Several requests per worker."
+    },
+    {
+     "name": "maxWebSockets",
+     "type": "int",
+     "default": "1000",
+     "doc": "With `concurrency` above 1, how many WebSockets each worker holds open at most, besides its requests. When the server stops, they're closed with code 1001."
     }
    ],
    "returns": "void",
@@ -3418,11 +3424,17 @@
      "type": "int",
      "default": "1048576",
      "doc": "The largest message to accept, in bytes. A larger one closes the connection with code 1009."
+    },
+    {
+     "name": "pingInterval",
+     "type": "int",
+     "default": "30",
+     "doc": "After how many quiet seconds to ping the client, which is then closed as lost if nothing comes back in as long again. `0` never pings."
     }
    ],
    "returns": "WebSocket",
    "summary": "Accept a WebSocket request in an HTTP handler",
-   "doc": "Checks that `r` is a WebSocket handshake, sends `101 Switching Protocols`, and returns the WebSocket, which owns the connection from then on: the server sends no response of its own, and the WebSocket stays open after the handler returns, until one end closes it.",
+   "doc": "Checks that `r` is a WebSocket handshake, sends `101 Switching Protocols`, and returns the WebSocket, which owns the connection from then on: the server sends no response of its own, and the WebSocket stays open after the handler returns, until one end closes it. The request gives its `concurrency` slot back, and the WebSocket counts against `http_serve`'s `maxWebSockets` instead.",
    "module": "std/net/websocket",
    "category": "WebSockets"
   },
@@ -10027,7 +10039,7 @@
    "final": true,
    "abstract": false,
    "module": "std/net/websocket",
-   "doc": "A WebSocket connection, from WebSocket::connect (a client) or websocket_accept (a server). It's an Iterator of the messages received, so `foreach (ws as message)` reads them until the connection closes.  One task should read messages; any task can send them at the same time, since sends wait their turn. Waiting for a message never times out, so a connection can stay idle for as long as both ends keep it open.",
+   "doc": "A WebSocket connection, from WebSocket::connect (a client) or websocket_accept (a server). It's an Iterator of the messages received, so `foreach (ws as message)` reads them until the connection closes.  One task should read messages; any task can send them at the same time, since sends wait their turn. While it waits, a connection that's been quiet for `pingInterval` seconds is pinged, and closed as lost (1006) if nothing comes back in as long again, so a peer that vanished is noticed. With a pingInterval of 0, waiting for a message never times out.",
    "properties": [],
    "methods": [
     {
@@ -10060,10 +10072,15 @@
        "name": "maxMessageSize",
        "type": "int",
        "default": "1048576"
+      },
+      {
+       "name": "pingInterval",
+       "type": "int",
+       "default": "30"
       }
      ],
      "returns": "WebSocket",
-     "doc": "Connects to `url` (\"ws://\" or \"wss://\", encrypted with TLS) and does the opening handshake, sending `headers` too, such as Authorization or Cookie. `protocols` are the subprotocols to offer, in order of preference; protocol() says which the server chose. `timeout` is how many seconds connecting and the handshake may take. Throws NetworkException if the connection fails, HttpException (with the status as its code) if the server answers without switching to WebSocket, and InvalidArgumentException for a URL that isn't ws:// or wss://."
+     "doc": "Connects to `url` (\"ws://\" or \"wss://\", encrypted with TLS) and does the opening handshake, sending `headers` too, such as Authorization or Cookie. `protocols` are the subprotocols to offer, in order of preference; protocol() says which the server chose. `timeout` is how many seconds connecting and the handshake may take, and afterwards the most each frame may take to send or arrive once it's begun. See the class for `pingInterval`. Throws NetworkException if the connection fails, HttpException (with the status as its code) if the server answers without switching to WebSocket, and InvalidArgumentException for a URL that isn't ws:// or wss://."
     },
     {
      "name": "protocol",
