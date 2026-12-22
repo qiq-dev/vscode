@@ -15,6 +15,7 @@
   "std/csv",
   "std/collections",
   "std/async",
+  "std/compress",
   "std/net/websocket"
  ],
  "functions": {
@@ -3382,6 +3383,34 @@
    "module": "std/net/http/server",
    "category": "HTTP server"
   },
+  "http_gzip": {
+   "name": "http_gzip",
+   "params": [
+    {
+     "name": "handler",
+     "type": "function(Request, ResponseWriter): void",
+     "default": null,
+     "doc": "The handler to wrap."
+    },
+    {
+     "name": "minLength",
+     "type": "int",
+     "default": "1024",
+     "doc": "The smallest body to compress, in bytes: below this, compressing saves too little to be worth it."
+    },
+    {
+     "name": "level",
+     "type": "int",
+     "default": "6",
+     "doc": "How hard to compress: 1 (fastest) to 9 (smallest). 6 is zlib's balance of the two."
+    }
+   ],
+   "returns": "function(Request, ResponseWriter): void",
+   "summary": "Compress responses with gzip",
+   "doc": "Returns a handler that calls `handler`, then compresses its response with gzip if the client accepts gzip (its `Accept-Encoding`), as nginx's `gzip on` does. Text, JSON, JavaScript, XML, SVG, and WebAssembly are compressed, typically to a fifth or a tenth of their size; images, video, and archives, which are compressed already, aren't. A response that's already encoded, is partial (206), or has no body (204, 304, or a HEAD request) is sent as it is, and so is a file from http_file_server over 16 MB, rather than reading it into memory to compress it. Every response says `Vary: Accept-Encoding`, so that caches keep the compressed and uncompressed versions apart.\n\nIt also decompresses request bodies sent with `Content-Encoding: gzip`, at most 64 MB of one, before `handler` sees them, so `r->bytes` and `r->text()` are always plain. A body that isn't valid gzip gets `400 Bad Request`.",
+   "module": "std/net/http/server",
+   "category": "HTTP server"
+  },
   "http_content_type": {
    "name": "http_content_type",
    "params": [
@@ -3430,6 +3459,12 @@
      "type": "int",
      "default": "30",
      "doc": "After how many quiet seconds to ping the client, which is then closed as lost if nothing comes back in as long again. `0` never pings."
+    },
+    {
+     "name": "compression",
+     "type": "bool",
+     "default": "false",
+     "doc": "Whether to agree to compress messages (permessage-deflate) when the client offers it; see How it works."
     }
    ],
    "returns": "WebSocket",
@@ -3437,6 +3472,138 @@
    "doc": "Checks that `r` is a WebSocket handshake, sends `101 Switching Protocols`, and returns the WebSocket, which owns the connection from then on: the server sends no response of its own, and the WebSocket stays open after the handler returns, until one end closes it. The request gives its `concurrency` slot back, and the WebSocket counts against `http_serve`'s `maxWebSockets` instead.",
    "module": "std/net/websocket",
    "category": "WebSockets"
+  },
+  "gzencode": {
+   "name": "gzencode",
+   "params": [
+    {
+     "name": "data",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The data to compress."
+    },
+    {
+     "name": "level",
+     "type": "int",
+     "default": "-1",
+     "doc": "How hard to compress: `0` (not at all) to `9` (the smallest result, and the slowest), or `-1` for zlib's default, 6."
+    }
+   ],
+   "returns": "byte[]",
+   "summary": "Compress data as gzip",
+   "doc": "Returns `data` compressed in the gzip format (RFC 1952), as the `gzip` command and PHP's `gzencode` make it: what `.gz` files and HTTP's `Content-Encoding: gzip` hold.",
+   "module": "std/compress",
+   "category": "Compression"
+  },
+  "gzdecode": {
+   "name": "gzdecode",
+   "params": [
+    {
+     "name": "data",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The gzip data."
+    },
+    {
+     "name": "maxLength",
+     "type": "int",
+     "default": "0",
+     "doc": "The most bytes the result may have, or `0` for no limit. Set it for data from outside: a few kilobytes can decompress to gigabytes."
+    }
+   ],
+   "returns": "byte[]",
+   "summary": "Decompress gzip data",
+   "doc": "Returns the data that `data`, in the gzip format, holds. Data made of several gzip members one after another, as `cat a.gz b.gz` makes, decompresses to all of them, as `gunzip` reads it.",
+   "module": "std/compress",
+   "category": "Compression"
+  },
+  "gzcompress": {
+   "name": "gzcompress",
+   "params": [
+    {
+     "name": "data",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The data to compress."
+    },
+    {
+     "name": "level",
+     "type": "int",
+     "default": "-1",
+     "doc": "How hard to compress: `0` (not at all) to `9` (the smallest result, and the slowest), or `-1` for zlib's default, 6."
+    }
+   ],
+   "returns": "byte[]",
+   "summary": "Compress data in the zlib format",
+   "doc": "Returns `data` compressed in the zlib format (RFC 1950), as PHP's `gzcompress` and Python's `zlib.compress` make it: deflate with a two-byte header and a checksum.",
+   "module": "std/compress",
+   "category": "Compression"
+  },
+  "gzuncompress": {
+   "name": "gzuncompress",
+   "params": [
+    {
+     "name": "data",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The zlib data."
+    },
+    {
+     "name": "maxLength",
+     "type": "int",
+     "default": "0",
+     "doc": "The most bytes the result may have, or `0` for no limit. Set it for data from outside: a few kilobytes can decompress to gigabytes."
+    }
+   ],
+   "returns": "byte[]",
+   "summary": "Decompress zlib data",
+   "doc": "Returns the data that `data`, in the zlib format, holds.",
+   "module": "std/compress",
+   "category": "Compression"
+  },
+  "gzdeflate": {
+   "name": "gzdeflate",
+   "params": [
+    {
+     "name": "data",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The data to compress."
+    },
+    {
+     "name": "level",
+     "type": "int",
+     "default": "-1",
+     "doc": "How hard to compress: `0` (not at all) to `9` (the smallest result, and the slowest), or `-1` for zlib's default, 6."
+    }
+   ],
+   "returns": "byte[]",
+   "summary": "Compress data as raw deflate",
+   "doc": "Returns `data` compressed as raw deflate (RFC 1951), with no header or checksum, as PHP's `gzdeflate` makes it: what zip files hold for each file, and what some protocols send.",
+   "module": "std/compress",
+   "category": "Compression"
+  },
+  "gzinflate": {
+   "name": "gzinflate",
+   "params": [
+    {
+     "name": "data",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The raw deflate data."
+    },
+    {
+     "name": "maxLength",
+     "type": "int",
+     "default": "0",
+     "doc": "The most bytes the result may have, or `0` for no limit. Set it for data from outside: a few kilobytes can decompress to gigabytes."
+    }
+   ],
+   "returns": "byte[]",
+   "summary": "Decompress raw deflate data",
+   "doc": "Returns the data that `data`, raw deflate, holds.",
+   "module": "std/compress",
+   "category": "Compression"
   },
   "md5": {
    "name": "md5",
@@ -10077,10 +10244,24 @@
        "name": "pingInterval",
        "type": "int",
        "default": "30"
+      },
+      {
+       "name": "compression",
+       "type": "bool",
+       "default": "false"
       }
      ],
      "returns": "WebSocket",
-     "doc": "Connects to `url` (\"ws://\" or \"wss://\", encrypted with TLS) and does the opening handshake, sending `headers` too, such as Authorization or Cookie. `protocols` are the subprotocols to offer, in order of preference; protocol() says which the server chose. `timeout` is how many seconds connecting and the handshake may take, and afterwards the most each frame may take to send or arrive once it's begun. See the class for `pingInterval`. Throws NetworkException if the connection fails, HttpException (with the status as its code) if the server answers without switching to WebSocket, and InvalidArgumentException for a URL that isn't ws:// or wss://."
+     "doc": "Connects to `url` (\"ws://\" or \"wss://\", encrypted with TLS) and does the opening handshake, sending `headers` too, such as Authorization or Cookie. `protocols` are the subprotocols to offer, in order of preference; protocol() says which the server chose. `timeout` is how many seconds connecting and the handshake may take, and afterwards the most each frame may take to send or arrive once it's begun. See the class for `pingInterval`. With `compression`, offers permessage-deflate (see compressed()). Throws NetworkException if the connection fails, HttpException (with the status as its code) if the server answers without switching to WebSocket, and InvalidArgumentException for a URL that isn't ws:// or wss://."
+    },
+    {
+     "name": "compressed",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "bool",
+     "doc": "Whether the two ends agreed to compress messages (permessage-deflate)."
     },
     {
      "name": "protocol",
