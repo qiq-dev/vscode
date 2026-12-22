@@ -14,7 +14,8 @@
   "std/testing",
   "std/csv",
   "std/collections",
-  "std/async"
+  "std/async",
+  "std/net/websocket"
  ],
  "functions": {
   "len": {
@@ -3390,6 +3391,40 @@
    "doc": "Looks up the file's extension, in any case, among common web types: HTML, CSS, JavaScript, JSON, text, images, fonts, audio, video, PDF, archives, and WebAssembly. Text types include `; charset=utf-8`.",
    "module": "std/net/http/server",
    "category": "HTTP server"
+  },
+  "websocket_accept": {
+   "name": "websocket_accept",
+   "params": [
+    {
+     "name": "r",
+     "type": "Request",
+     "default": null,
+     "doc": "The request, from `http_serve`."
+    },
+    {
+     "name": "w",
+     "type": "ResponseWriter",
+     "default": null,
+     "doc": "Its ResponseWriter. Headers set on it before the call, such as `Set-Cookie`, are sent with the handshake."
+    },
+    {
+     "name": "protocols",
+     "type": "string[]",
+     "default": "null",
+     "doc": "The subprotocols this server speaks. Of those the client offers, the first that's in this list is chosen, and `protocol()` says which. By default, none is chosen."
+    },
+    {
+     "name": "maxMessageSize",
+     "type": "int",
+     "default": "1048576",
+     "doc": "The largest message to accept, in bytes. A larger one closes the connection with code 1009."
+    }
+   ],
+   "returns": "WebSocket",
+   "summary": "Accept a WebSocket request in an HTTP handler",
+   "doc": "Checks that `r` is a WebSocket handshake, sends `101 Switching Protocols`, and returns the WebSocket, which owns the connection from then on: the server sends no response of its own, and the WebSocket stays open after the handler returns, until one end closes it.",
+   "module": "std/net/websocket",
+   "category": "WebSockets"
   },
   "md5": {
    "name": "md5",
@@ -9910,6 +9945,253 @@
      "params": [],
      "returns": "Iterator<T>",
      "doc": "Receives values until the channel is closed and empty: foreach."
+    }
+   ]
+  },
+  "WebSocketMessage": {
+   "name": "WebSocketMessage",
+   "kind": "class",
+   "extends": null,
+   "typeParams": [],
+   "typeBounds": {},
+   "interfaces": [],
+   "final": true,
+   "abstract": false,
+   "module": "std/net/websocket",
+   "doc": "A message received on a WebSocket: text or binary.",
+   "properties": [],
+   "methods": [
+    {
+     "name": "__construct",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "binary",
+       "type": "bool",
+       "default": null
+      },
+      {
+       "name": "data",
+       "type": "byte[]",
+       "default": null
+      },
+      {
+       "name": "content",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "void",
+     "doc": ""
+    },
+    {
+     "name": "isText",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "bool",
+     "doc": "Whether it's a text message (the other kind is binary)."
+    },
+    {
+     "name": "text",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "string",
+     "doc": "The text of a text message. Throws InvalidUtf8Exception for a binary message that isn't UTF-8 text, or for text with a 0 byte (U+0000), which WebSocket allows but a qiq string can't hold: bytes() has it."
+    },
+    {
+     "name": "bytes",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "byte[]",
+     "doc": "The message's bytes: a text message's as UTF-8."
+    }
+   ]
+  },
+  "WebSocket": {
+   "name": "WebSocket",
+   "kind": "class",
+   "extends": null,
+   "typeParams": [],
+   "typeBounds": {},
+   "interfaces": [
+    "Iterator<WebSocketMessage>"
+   ],
+   "final": true,
+   "abstract": false,
+   "module": "std/net/websocket",
+   "doc": "A WebSocket connection, from WebSocket::connect (a client) or websocket_accept (a server). It's an Iterator of the messages received, so `foreach (ws as message)` reads them until the connection closes.  One task should read messages; any task can send them at the same time, since sends wait their turn. Waiting for a message never times out, so a connection can stay idle for as long as both ends keep it open.",
+   "properties": [],
+   "methods": [
+    {
+     "name": "connect",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "url",
+       "type": "string",
+       "default": null
+      },
+      {
+       "name": "headers",
+       "type": "map[string, string]",
+       "default": "null"
+      },
+      {
+       "name": "protocols",
+       "type": "string[]",
+       "default": "null"
+      },
+      {
+       "name": "timeout",
+       "type": "int",
+       "default": "30"
+      },
+      {
+       "name": "maxMessageSize",
+       "type": "int",
+       "default": "1048576"
+      }
+     ],
+     "returns": "WebSocket",
+     "doc": "Connects to `url` (\"ws://\" or \"wss://\", encrypted with TLS) and does the opening handshake, sending `headers` too, such as Authorization or Cookie. `protocols` are the subprotocols to offer, in order of preference; protocol() says which the server chose. `timeout` is how many seconds connecting and the handshake may take. Throws NetworkException if the connection fails, HttpException (with the status as its code) if the server answers without switching to WebSocket, and InvalidArgumentException for a URL that isn't ws:// or wss://."
+    },
+    {
+     "name": "protocol",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "string",
+     "doc": "The subprotocol the two ends agreed on, or \"\" for none."
+    },
+    {
+     "name": "isOpen",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "bool",
+     "doc": "Whether the connection is still open: false once either end has started closing it."
+    },
+    {
+     "name": "closeCode",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "int",
+     "doc": "Why the connection closed, once it has: the status code the other end sent (1000 for a normal close), 1005 if it sent none, 1006 if the connection was lost without a close, or the code this end closed it with (such as 1002 for a protocol error or 1009 for a message over maxMessageSize). 0 while it's open."
+    },
+    {
+     "name": "closeReason",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "string",
+     "doc": "The reason that came with closeCode(), or \"\"."
+    },
+    {
+     "name": "send",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "void",
+     "doc": "Sends a text message. Throws NetworkException if the connection is closed or fails."
+    },
+    {
+     "name": "sendBytes",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "data",
+       "type": "byte[]",
+       "default": null
+      }
+     ],
+     "returns": "void",
+     "doc": "Sends a binary message."
+    },
+    {
+     "name": "sendMessage",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "message",
+       "type": "WebSocketMessage",
+       "default": null
+      }
+     ],
+     "returns": "void",
+     "doc": "Sends `message` as it is, text or binary: for passing on a message received from another WebSocket without converting it."
+    },
+    {
+     "name": "receive",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "WebSocketMessage",
+     "doc": "The next message, or null once the connection has closed (closeCode() says why). Pings are answered and fragments joined while waiting."
+    },
+    {
+     "name": "close",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "code",
+       "type": "int",
+       "default": "1000"
+      },
+      {
+       "name": "reason",
+       "type": "string",
+       "default": "\"\""
+      }
+     ],
+     "returns": "void",
+     "doc": "Starts the closing handshake with `code` (1000 means a normal close; applications can use 3000 to 4999) and a `reason` of at most 123 bytes. If no task is reading messages, it waits up to five seconds for the other end to answer and closes the connection; otherwise the task reading sees the answer, and receive() returns null. Closing again does nothing."
+    },
+    {
+     "name": "hasNext",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "bool",
+     "doc": "Iterator: whether there's another message, waiting for it."
+    },
+    {
+     "name": "next",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "WebSocketMessage",
+     "doc": ""
     }
    ]
   }
