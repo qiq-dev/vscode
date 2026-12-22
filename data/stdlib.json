@@ -3383,6 +3383,15 @@
    "module": "std/net/http/server",
    "category": "HTTP server"
   },
+  "http_stopping": {
+   "name": "http_stopping",
+   "params": [],
+   "returns": "bool",
+   "summary": "Whether the server is stopping",
+   "doc": "Returns whether the server has been asked to stop, with SIGINT (Ctrl-C) or SIGTERM. The server waits for requests in progress to finish before it stops, so a handler that streams for a long time, such as Server-Sent Events, should check this and end its response; see Streaming responses.",
+   "module": "std/net/http/server",
+   "category": "HTTP server"
+  },
   "http_gzip": {
    "name": "http_gzip",
    "params": [
@@ -6937,13 +6946,22 @@
      "doc": "Replies with `code` and its reason as plain text, like Go's http.Error: w->error(404) sends \"404 Not Found\"."
     },
     {
+     "name": "flush",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "void",
+     "doc": "Sends the response so far: the status and headers the first time, then the body written since the last flush, so the client gets it now rather than when the handler returns. For Server-Sent Events, progress reports, and large or slow responses. The body goes in chunks (Transfer-Encoding: chunked), or to an HTTP/1.0 client until the connection closes. Afterwards the status and headers can't change. Throws NetworkException if the client has gone away. With a ResponseWriter made by hand (not by http_serve), it does nothing."
+    },
+    {
      "name": "bytes",
      "typeParams": [],
      "typeBounds": {},
      "static": false,
      "params": [],
      "returns": "byte[]",
-     "doc": "The body written so far."
+     "doc": "The body written so far (since the last flush)."
     }
    ]
   },
