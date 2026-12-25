@@ -4485,14 +4485,28 @@
    "final": false,
    "abstract": false,
    "module": null,
-   "doc": "Errors that can only be detected while the program runs.",
+   "doc": "Something outside the program went wrong, which a correct program should expect and may catch: bad input, a missing file, a failed connection or query.",
+   "properties": [],
+   "methods": []
+  },
+  "LogicException": {
+   "name": "LogicException",
+   "kind": "class",
+   "extends": "Exception",
+   "typeParams": [],
+   "typeBounds": {},
+   "interfaces": [],
+   "final": false,
+   "abstract": false,
+   "module": null,
+   "doc": "A mistake in the program, which the code should be fixed to avoid rather than catch: a bad argument, an index or key that isn't there, a division by zero. catch (RuntimeException e) doesn't catch these, so it can't hide them.",
    "properties": [],
    "methods": []
   },
   "UnhandledMatchException": {
    "name": "UnhandledMatchException",
    "kind": "class",
-   "extends": "RuntimeException",
+   "extends": "LogicException",
    "typeParams": [],
    "typeBounds": {},
    "interfaces": [],
@@ -4648,7 +4662,7 @@
   "KeyNotFoundException": {
    "name": "KeyNotFoundException",
    "kind": "class",
-   "extends": "RuntimeException",
+   "extends": "LogicException",
    "typeParams": [],
    "typeBounds": {},
    "interfaces": [],
@@ -4662,7 +4676,7 @@
   "OutOfRangeException": {
    "name": "OutOfRangeException",
    "kind": "class",
-   "extends": "RuntimeException",
+   "extends": "LogicException",
    "typeParams": [],
    "typeBounds": {},
    "interfaces": [],
@@ -4690,7 +4704,7 @@
   "ArithmeticException": {
    "name": "ArithmeticException",
    "kind": "class",
-   "extends": "Exception",
+   "extends": "LogicException",
    "typeParams": [],
    "typeBounds": {},
    "interfaces": [],
@@ -4718,7 +4732,7 @@
   "InvalidArgumentException": {
    "name": "InvalidArgumentException",
    "kind": "class",
-   "extends": "Exception",
+   "extends": "LogicException",
    "typeParams": [],
    "typeBounds": {},
    "interfaces": [],
@@ -4732,7 +4746,7 @@
   "JsonException": {
    "name": "JsonException",
    "kind": "class",
-   "extends": "Exception",
+   "extends": "RuntimeException",
    "typeParams": [],
    "typeBounds": {},
    "interfaces": [],
@@ -4746,7 +4760,7 @@
   "HttpException": {
    "name": "HttpException",
    "kind": "class",
-   "extends": "Exception",
+   "extends": "RuntimeException",
    "typeParams": [],
    "typeBounds": {},
    "interfaces": [],
@@ -4760,7 +4774,7 @@
   "RegexException": {
    "name": "RegexException",
    "kind": "class",
-   "extends": "Exception",
+   "extends": "RuntimeException",
    "typeParams": [],
    "typeBounds": {},
    "interfaces": [],
@@ -4774,7 +4788,7 @@
   "CsvException": {
    "name": "CsvException",
    "kind": "class",
-   "extends": "Exception",
+   "extends": "RuntimeException",
    "typeParams": [],
    "typeBounds": {},
    "interfaces": [],
@@ -4788,7 +4802,7 @@
   "CryptoException": {
    "name": "CryptoException",
    "kind": "class",
-   "extends": "Exception",
+   "extends": "RuntimeException",
    "typeParams": [],
    "typeBounds": {},
    "interfaces": [],
@@ -8664,7 +8678,7 @@
   "EmptyCollectionException": {
    "name": "EmptyCollectionException",
    "kind": "class",
-   "extends": "RuntimeException",
+   "extends": "LogicException",
    "typeParams": [],
    "typeBounds": {},
    "interfaces": [],
