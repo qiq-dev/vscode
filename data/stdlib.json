@@ -1773,7 +1773,7 @@
      "name": "array",
      "type": "T[]",
      "default": null,
-     "doc": "An array of strings, arrays, maps, or objects."
+     "doc": "The array."
     },
     {
      "name": "callback",
@@ -1784,7 +1784,7 @@
    ],
    "returns": "?T",
    "summary": "The first element a callback accepts",
-   "doc": "Returns the first element for which `callback` returns `true`, or `null` if there is none, like PHP 8.4's `array_find`. The rest of the elements aren't looked at. For arrays of ints, doubles, bools, bytes, and chars, use array_find_index.",
+   "doc": "Returns the first element for which `callback` returns `true`, or `null` if there is none, like PHP 8.4's `array_find`. The rest of the elements aren't looked at. It works for arrays of any type: for an `int[]` it returns an `?int`, and so on. Use array_find_index for where the element is.",
    "module": null,
    "category": "Arrays"
   },
