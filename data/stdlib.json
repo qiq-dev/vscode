@@ -7516,26 +7516,6 @@
      "doc": "An INTEGER column. Throws when it's NULL or holds another type."
     },
     {
-     "name": "getIntOr",
-     "typeParams": [],
-     "typeBounds": {},
-     "static": false,
-     "params": [
-      {
-       "name": "column",
-       "type": "string",
-       "default": null
-      },
-      {
-       "name": "fallback",
-       "type": "int",
-       "default": null
-      }
-     ],
-     "returns": "int",
-     "doc": "An INTEGER column, or `fallback` when it's NULL."
-    },
-    {
      "name": "getDouble",
      "typeParams": [],
      "typeBounds": {},
@@ -7551,26 +7531,6 @@
      "doc": "A REAL column, or an INTEGER one as a double (as from AVG or SUM), or a PostgreSQL numeric."
     },
     {
-     "name": "getDoubleOr",
-     "typeParams": [],
-     "typeBounds": {},
-     "static": false,
-     "params": [
-      {
-       "name": "column",
-       "type": "string",
-       "default": null
-      },
-      {
-       "name": "fallback",
-       "type": "double",
-       "default": null
-      }
-     ],
-     "returns": "double",
-     "doc": "A REAL or INTEGER column, or `fallback` when it's NULL."
-    },
-    {
      "name": "getBool",
      "typeParams": [],
      "typeBounds": {},
@@ -7584,26 +7544,6 @@
      ],
      "returns": "bool",
      "doc": "An INTEGER column holding 0 or 1, as SQLite stores booleans."
-    },
-    {
-     "name": "getBoolOr",
-     "typeParams": [],
-     "typeBounds": {},
-     "static": false,
-     "params": [
-      {
-       "name": "column",
-       "type": "string",
-       "default": null
-      },
-      {
-       "name": "fallback",
-       "type": "bool",
-       "default": null
-      }
-     ],
-     "returns": "bool",
-     "doc": "A column holding 0 or 1, or `fallback` when it's NULL."
     },
     {
      "name": "getIntOrNull",
