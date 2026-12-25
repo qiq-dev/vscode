@@ -2310,8 +2310,8 @@
    "module": "std/file",
    "category": "Files"
   },
-  "path_ext": {
-   "name": "path_ext",
+  "path_extension": {
+   "name": "path_extension",
    "params": [
     {
      "name": "path",
@@ -2375,8 +2375,8 @@
    "module": "std/file",
    "category": "Files"
   },
-  "path_rel": {
-   "name": "path_rel",
+  "path_relative": {
+   "name": "path_relative",
    "params": [
     {
      "name": "base",
@@ -2393,7 +2393,7 @@
    ],
    "returns": "string",
    "summary": "The relative path from one path to another",
-   "doc": "Gives a relative path that leads from `base` to `target`, so that `path_join(base, path_rel(base, target))` is `path_clean(target)`. Only the text is compared.",
+   "doc": "Gives a relative path that leads from `base` to `target`, so that `path_join(base, path_relative(base, target))` is `path_clean(target)`. Only the text is compared.",
    "module": "std/file",
    "category": "Files"
   },
@@ -5199,7 +5199,7 @@
      "doc": ""
     },
     {
-     "name": "plus",
+     "name": "add",
      "typeParams": [],
      "typeBounds": {},
      "static": false,
@@ -5214,7 +5214,7 @@
      "doc": ""
     },
     {
-     "name": "minus",
+     "name": "sub",
      "typeParams": [],
      "typeBounds": {},
      "static": false,
@@ -6635,13 +6635,13 @@
      "doc": "Whether the status is below 400, as in requests."
     },
     {
-     "name": "raiseForStatus",
+     "name": "check",
      "typeParams": [],
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "void",
-     "doc": "Throws HttpException, with the status as its code, for a 4xx or 5xx status."
+     "returns": "Response",
+     "doc": "Throws HttpException, with the status as its code, for a 4xx or 5xx status. Returns the response, so `http_get(url)->check()->text()` reads the body of a request that must succeed."
     }
    ]
   },
@@ -6887,7 +6887,7 @@
      "doc": ""
     },
     {
-     "name": "status",
+     "name": "setStatus",
      "typeParams": [],
      "typeBounds": {},
      "static": false,
@@ -6902,16 +6902,16 @@
      "doc": "Sets the status code (200 by default)."
     },
     {
-     "name": "statusCode",
+     "name": "status",
      "typeParams": [],
      "typeBounds": {},
      "static": false,
      "params": [],
      "returns": "int",
-     "doc": ""
+     "doc": "The status code set so far (200 by default)."
     },
     {
-     "name": "header",
+     "name": "setHeader",
      "typeParams": [],
      "typeBounds": {},
      "static": false,
@@ -6931,7 +6931,7 @@
      "doc": "Sets a header, replacing any with the same name in any case."
     },
     {
-     "name": "getHeader",
+     "name": "header",
      "typeParams": [],
      "typeBounds": {},
      "static": false,
