@@ -2677,7 +2677,7 @@
    ],
    "returns": "T[]",
    "summary": "Read CSV text into objects",
-   "doc": "Reads each record after the header into a new object of the class the result is used as, as json_decode does for JSON: each public property is set from the column with its name, converted to the property's type. Columns without a property are ignored, and the columns can be in any order. Around ints, doubles, and bools, spaces are ignored; bools are `true`, `false`, `1`, `0`, `yes`, or `no`, in any case. A `?int`, `?double`, or `?bool` property is `null` for an empty field, and csv_encode writes `null` as an empty field.",
+   "doc": "Reads each record after the header into a new object of the class the result is used as, as json_decode does for JSON: each public property is set from the column with its name, converted to the property's type. Columns without a property are ignored, and the columns can be in any order. Around ints, doubles, and bools, spaces are ignored; bools are `true`, `false`, `1`, `0`, `yes`, or `no`, in any case. A `?int`, `?double`, `?bool`, or `?string` property is `null` for an empty field, where a `string` property is `\"\"` (a field of only spaces is text), and csv_encode writes `null` as an empty field.",
    "module": "std/csv",
    "category": "CSV"
   },
@@ -2688,7 +2688,7 @@
      "name": "objects",
      "type": "T[]",
      "default": null,
-     "doc": "The objects, of a class whose public properties are ints, doubles, bools, or strings."
+     "doc": "The objects, of a class whose public properties are ints, doubles, bools, or strings, or their ? forms."
     },
     {
      "name": "delimiter",
@@ -2705,7 +2705,7 @@
    ],
    "returns": "string",
    "summary": "Write objects as CSV text",
-   "doc": "Writes a header of the class's public property names, then a row for each object, with each property as `print` would write it (bools as `true` and `false`, and a null string as an empty field). What it writes, csv_decode reads back.",
+   "doc": "Writes a header of the class's public property names, then a row for each object, with each property as `print` would write it (bools as `true` and `false`, and `null`, for a `?` property, as an empty field, as for an empty string, so the two read back the same). What it writes, csv_decode reads back.",
    "module": "std/csv",
    "category": "CSV"
   },
