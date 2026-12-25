@@ -275,6 +275,20 @@ class Lazy { public late ?(int[]) xs; public ?User owner = null; }
     }
   }
 
+  // Words reserved for a later version: an error as a name, but not as a member's.
+  const reservedScope = scopes(qiq, "int yield = 1;\nprintln(box->struct, Shape::trait());\n");
+  for (const [text, occurrence, want] of [
+    ["yield", 1, "invalid.illegal.reserved.qiq"],
+    ["struct", 1, "variable.other.property.qiq"],
+    ["trait", 1, "entity.name.function.member.qiq"],
+  ]) {
+    const got = reservedScope(text, occurrence);
+    if (got !== want) {
+      failed++;
+      console.log(`FAIL reserved '${text}' #${occurrence}: ${got}, expected ${want}`);
+    }
+  }
+
   const mod = await grammarFor(path.join(__dirname, "..", "syntaxes", "qiq-mod.tmLanguage.json"), "source.qiq-mod");
   const modScope = scopes(mod, "module example.com/app\n\nqiq 0.1\n\nrequire (\n    github.com/ada/web v1.4.2\n    github.com/lin/slug v0.3.0 // indirect\n)\nreplace github.com/ada/web => ../web\ncommand migrate ./migrations/main.qiq\ngithub.com/ada/web v1.4.2 h1:P3wFdtmx=");
   for (const [text, occurrence, want] of [
@@ -296,7 +310,7 @@ class Lazy { public late ?(int[]) xs; public ?User owner = null; }
       console.log(`FAIL qiq.mod '${text}' #${occurrence}: ${got}, expected ${want}`);
     }
   }
-  const total = expected.length + 11;
+  const total = expected.length + 3 + 11;
   console.log(`${total - failed} of ${total} scopes as expected`);
   process.exitCode = failed ? 1 : 0;
 })();
