@@ -62,7 +62,7 @@
     {
      "name": "length",
      "type": "int",
-     "default": "9223372036854775807",
+     "default": "to the end",
      "doc": "The maximum number of characters to return. A negative `length` leaves that many characters off the end. By default, everything to the end of the string."
     }
    ],
@@ -380,7 +380,7 @@
     {
      "name": "limit",
      "type": "int",
-     "default": "9223372036854775807",
+     "default": "no limit",
      "doc": "With a positive `limit`, at most that many pieces are returned, the last holding the rest of the string. With a negative `limit`, all pieces except the last `-limit` are returned. `0` counts as `1`."
     }
    ],
@@ -728,7 +728,7 @@
     {
      "name": "limit",
      "type": "int",
-     "default": "-1",
+     "default": "-1 (all)",
      "doc": "The most matches to replace; -1 for all."
     }
    ],
@@ -762,7 +762,7 @@
     {
      "name": "limit",
      "type": "int",
-     "default": "-1",
+     "default": "-1 (all)",
      "doc": "The most matches to replace; -1 for all."
     }
    ],
@@ -790,7 +790,7 @@
     {
      "name": "limit",
      "type": "int",
-     "default": "-1",
+     "default": "-1 (no limit)",
      "doc": "Above 0, the most pieces to return, the last holding the rest; -1 for no limit."
     },
     {
@@ -2860,8 +2860,8 @@
     {
      "name": "timestamp",
      "type": "int",
-     "default": "-9223372036854775808",
-     "doc": "Defaults to the current time. The default value, the smallest int, stands for \"now\", because qiq defaults must be literals."
+     "default": "now",
+     "doc": "Defaults to the current time. (The default is written as the smallest int, which stands for now, because qiq defaults must be literals.)"
     }
    ],
    "returns": "string",
@@ -2882,8 +2882,8 @@
     {
      "name": "timestamp",
      "type": "int",
-     "default": "-9223372036854775808",
-     "doc": "Defaults to the current time. The default value, the smallest int, stands for \"now\", because qiq defaults must be literals."
+     "default": "now",
+     "doc": "Defaults to the current time. (The default is written as the smallest int, which stands for now, because qiq defaults must be literals.)"
     }
    ],
    "returns": "string",
@@ -3323,7 +3323,7 @@
     {
      "name": "workers",
      "type": "int",
-     "default": "0",
+     "default": "0 (one per CPU)",
      "doc": "The number of worker processes; `0` means one per CPU. With `1`, the server runs in this process without forking."
     },
     {
@@ -3516,7 +3516,7 @@
     {
      "name": "level",
      "type": "int",
-     "default": "-1",
+     "default": "-1 (zlib's default, 6)",
      "doc": "How hard to compress: `0` (not at all) to `9` (the smallest result, and the slowest), or `-1` for zlib's default, 6."
     }
    ],
@@ -3538,7 +3538,7 @@
     {
      "name": "maxLength",
      "type": "int",
-     "default": "0",
+     "default": "0 (no limit)",
      "doc": "The most bytes the result may have, or `0` for no limit. Set it for data from outside: a few kilobytes can decompress to gigabytes."
     }
    ],
@@ -3560,7 +3560,7 @@
     {
      "name": "level",
      "type": "int",
-     "default": "-1",
+     "default": "-1 (zlib's default, 6)",
      "doc": "How hard to compress: `0` (not at all) to `9` (the smallest result, and the slowest), or `-1` for zlib's default, 6."
     }
    ],
@@ -3582,7 +3582,7 @@
     {
      "name": "maxLength",
      "type": "int",
-     "default": "0",
+     "default": "0 (no limit)",
      "doc": "The most bytes the result may have, or `0` for no limit. Set it for data from outside: a few kilobytes can decompress to gigabytes."
     }
    ],
@@ -3604,7 +3604,7 @@
     {
      "name": "level",
      "type": "int",
-     "default": "-1",
+     "default": "-1 (zlib's default, 6)",
      "doc": "How hard to compress: `0` (not at all) to `9` (the smallest result, and the slowest), or `-1` for zlib's default, 6."
     }
    ],
@@ -3626,7 +3626,7 @@
     {
      "name": "maxLength",
      "type": "int",
-     "default": "0",
+     "default": "0 (no limit)",
      "doc": "The most bytes the result may have, or `0` for no limit. Set it for data from outside: a few kilobytes can decompress to gigabytes."
     }
    ],
@@ -4108,7 +4108,7 @@
     {
      "name": "timeout",
      "type": "int",
-     "default": "0",
+     "default": "0 (no limit)",
      "doc": "Seconds the command may run before it's killed; 0 for no limit."
     }
    ],
@@ -4148,7 +4148,7 @@
     {
      "name": "timeout",
      "type": "int",
-     "default": "0",
+     "default": "0 (no limit)",
      "doc": "Seconds before the command is killed; 0 for no limit."
     }
    ],
@@ -4278,7 +4278,7 @@
     {
      "name": "processes",
      "type": "int",
-     "default": "0",
+     "default": "0 (one per core)",
      "doc": "How many worker processes; `0` means one per processor core."
     }
    ],
