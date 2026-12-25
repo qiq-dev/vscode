@@ -6845,8 +6845,8 @@
        "default": null
       }
      ],
-     "returns": "?string",
-     "doc": "The value of a wildcard in the Router pattern that matched, such as \"id\" in \"/items/{id}\", or null."
+     "returns": "string",
+     "doc": "The value of a wildcard in the Router pattern that matched, such as \"id\" in \"/items/{id}\". Throws InvalidArgumentException if it has no wildcard of that name: a misspelled name, or a request that no pattern matched."
     }
    ]
   },
