@@ -4009,7 +4009,7 @@
      "doc": "The exit status, from 0 (success) to 255."
     }
    ],
-   "returns": "void",
+   "returns": "never",
    "summary": "End the program with an exit status",
    "doc": "Flushes output and ends the program immediately with `status`, which the shell sees as `$?`. Without `exit`, a program exits with 0, or with 1 after an uncaught exception.",
    "module": "std/os",

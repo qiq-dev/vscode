@@ -419,7 +419,7 @@
         { "match": "\\b(self|parent|static)\\b(?=\\s*::)", "name": "variable.language.qiq" },
         { "match": "\\b(print|println)\\b", "name": "support.function.builtin.qiq" },
         { "comment": "?int, ?string, ?User, ?map[...], ?function(...); and ?(int[]) where a type goes.", "match": "\\?(?=(?:int|double|bool|byte|string|char|map|function)\\b|[A-Z])|(?<=^|[(,:<;{}]|[(,:<;{}]\\s|\\b(?:public|private|protected|static|readonly|final|late|new)\\s)\\?(?=\\()", "name": "storage.type.nullable.qiq" },
-        { "match": "\\b(int|double|bool|byte|string|char|void|map)\\b", "name": "storage.type.primitive.qiq" }
+        { "match": "\\b(int|double|bool|byte|string|char|void|never|map)\\b", "name": "storage.type.primitive.qiq" }
       ]
     },
     "new": {
