@@ -117,7 +117,7 @@ function memberDocs(member, owner) {
   } else if (member.constant) {
     markdown.appendCodeblock(`${member.visibility && member.visibility !== "public" ? member.visibility + " " : ""}const ${member.type} ${owner}::${member.name} = ${member.value}`, LANGUAGE);
   } else {
-    markdown.appendCodeblock(`${member.visibility || "public"} ${member.static ? "static " : ""}${member.readonly ? "readonly " : ""}${member.type} ${owner}::${member.name}`, LANGUAGE);
+    markdown.appendCodeblock(`${member.visibility || "public"} ${member.static ? "static " : ""}${member.readonly ? "readonly " : ""}${member.late ? "late " : ""}${member.type} ${owner}::${member.name}`, LANGUAGE);
   }
   if (member.doc) markdown.appendMarkdown(member.doc);
   return markdown;

@@ -310,6 +310,7 @@ function stdlibClass(cls) {
 /** A standard library class by name, `AbstractCollection<User>` with its
  * type parameters replaced, whether or not it's imported; or null. */
 function stdlibClassNamed(name) {
+  name = analysis.withoutNull(name || "");
   const generic = name.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*<(.*)>$/s);
   const found = STDLIB.classes[generic ? generic[1] : name];
   if (!found) return null;
@@ -401,6 +402,8 @@ class Context {
   /** A class or interface by the name this file uses for it. */
   findClass(name) {
     if (!name) return null;
+    // A ?User has a User's members (for ?-> and where it's checked).
+    name = analysis.withoutNull(name);
     // `Box<int>`: Box, with its type parameters replaced in its members' types.
     const generic = name.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*<(.*)>$/s);
     if (generic) {

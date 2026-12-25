@@ -410,7 +410,7 @@
         { "match": "\\bmatch(?=\\s*\\()", "name": "keyword.control.qiq" },
         { "match": "\\bdo(?=\\s*\\{)", "name": "keyword.control.qiq" },
         { "match": "\\b(instanceof)\\b", "name": "keyword.operator.instanceof.qiq" },
-        { "match": "\\b(public|private|protected|static|final|abstract|readonly)\\b", "name": "storage.modifier.qiq" },
+        { "match": "\\b(public|private|protected|static|final|abstract|readonly|late)\\b", "name": "storage.modifier.qiq" },
         { "match": "\\b(const)\\b", "name": "storage.type.const.qiq" },
         { "match": "\\b(class|interface)\\b", "name": "storage.type.class.qiq" },
         { "match": "\\b(extends|implements)\\b", "name": "storage.modifier.qiq" },
@@ -418,7 +418,7 @@
         { "match": "\\b(this)\\b", "name": "variable.language.this.qiq" },
         { "match": "\\b(self|parent|static)\\b(?=\\s*::)", "name": "variable.language.qiq" },
         { "match": "\\b(print|println)\\b", "name": "support.function.builtin.qiq" },
-        { "match": "\\?(?=(?:int|double|bool|byte)\\b)", "name": "storage.type.nullable.qiq" },
+        { "comment": "?int, ?string, ?User, ?map[...], ?function(...); and ?(int[]) where a type goes.", "match": "\\?(?=(?:int|double|bool|byte|string|char|map|function)\\b|[A-Z])|(?<=^|[(,:<;{}]|[(,:<;{}]\\s|\\b(?:public|private|protected|static|readonly|final|late|new)\\s)\\?(?=\\()", "name": "storage.type.nullable.qiq" },
         { "match": "\\b(int|double|bool|byte|string|char|void|map)\\b", "name": "storage.type.primitive.qiq" }
       ]
     },

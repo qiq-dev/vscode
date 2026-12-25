@@ -129,6 +129,8 @@ if (finished) return;
 else while (busy) busy--;
 foreach (items as item) total += ord(item) + str_split(item)[0][1:];
 bool digit = ctype_digit(item[0]);
+class Lazy { public late ?(int[]) xs; public ?User owner = null; }
+?string maybe = ok ?(1) : null;
 `;
 
 (async () => {
@@ -200,6 +202,11 @@ bool digit = ctype_digit(item[0]);
     ["0.0:", 1, "constant.numeric.float.qiq"],
     [".1f}", 1, "constant.other.format-spec.qiq"],
     ["? 1 : 2", 1, "keyword.operator.ternary.qiq"],
+    ["late", 1, "storage.modifier.qiq"],
+    ["?(int[]) xs", 1, "storage.type.nullable.qiq"],
+    ["?User owner", 1, "storage.type.nullable.qiq"],
+    ["?string maybe", 1, "storage.type.nullable.qiq"],
+    ["?(1)", 1, "keyword.operator.ternary.qiq"],
     ["// A comment", 1, "comment.line.double-slash.qiq"],
     ["class", 1, "comment.line.double-slash.qiq"],
     ["import", 1, "keyword.control.import.qiq"],

@@ -350,17 +350,17 @@ test("untyped callback parameters take their types from where they're passed", a
   assert.deepStrictEqual(labels(sorted), ["name"]);
 });
 
-test("newer syntax: ?->, ::class, instanceof, promotion, readonly, constants, and query values", async () => {
+test("newer syntax: ?->, ? types, ::class, instanceof, promotion, readonly, late, constants, and query values", async () => {
   const classes =
     "class Point {\n    const ORIGIN = 0;\n    const string LABEL = \"pt\";\n    function __construct(public readonly int x, private int y = 0, int plain = 1) {}\n    function norm(): int { return 0; }\n}\n" +
-    "class Holder {\n    public Point point;\n}\n";
+    "class Holder {\n    public ?Point point = null;\n    public late string label;\n}\n";
   // Promoted parameters are properties; a plain parameter isn't.
   const members = await complete(MAIN, classes + "Point p = new Point(1);\np->|", ">");
   assert.ok(labels(members).includes("x") && labels(members).includes("norm"), labels(members).join());
   assert.ok(!labels(members).includes("y"), "a private promoted property isn't offered outside");
   assert.ok(!labels(members).includes("plain"));
   // After ?->, and through a ?-> chain.
-  const nullsafe = await complete(MAIN, classes + "Holder h = null;\nh?->point?->|", ">");
+  const nullsafe = await complete(MAIN, classes + "?Holder h = null;\nh?->point?->|", ">");
   assert.ok(labels(nullsafe).includes("x"), labels(nullsafe).join());
   // Constants and class after Class::, and class after value::.
   const statics = await complete(MAIN, classes + "Point::|", ":");
@@ -368,8 +368,15 @@ test("newer syntax: ?->, ::class, instanceof, promotion, readonly, constants, an
   const value = await complete(MAIN, classes + "Point p = new Point(1);\np::|", ":");
   assert.deepStrictEqual(labels(value), ["class"]);
   // instanceof binds a typed variable.
-  const bound = await complete(MAIN, classes + "Point q = null;\nif (q instanceof Point point) {\n    point->|\n}", ">");
+  const bound = await complete(MAIN, classes + "?Point q = null;\nif (q instanceof Point point) {\n    point->|\n}", ">");
   assert.ok(labels(bound).includes("norm"), labels(bound).join());
+  // A ? type has its class's members, and keeps its ? where it's shown.
+  const checked = await complete(MAIN, classes + "?Point maybe = null;\nif (maybe != null) {\n    maybe->|\n}", ">");
+  assert.ok(labels(checked).includes("norm"), labels(checked).join());
+  const wrapped = await complete(MAIN, classes + "?(Point[]) points = null;\n?Point first = null;\n|", "");
+  const shown = (label) => wrapped.find((item) => (item.label.label || item.label) === label);
+  assert.strictEqual(shown("points") && shown("points").label.description, "?(Point[])");
+  assert.strictEqual(shown("first") && shown("first").label.description, "?Point");
   // A string from ::class.
   const name = await complete(MAIN, classes + "s = Point::class;\n|", "");
   const variable = name.find((item) => (item.label.label || item.label) === "s");
@@ -389,6 +396,8 @@ test("newer syntax: ?->, ::class, instanceof, promotion, readonly, constants, an
   };
   assert.ok((await hoverAt(classes + "Point p = new Point(1);\nint a = p->|x;")).includes("readonly int Point::x"));
   assert.ok((await hoverAt(classes + "int b = Point::OR|IGIN;")).includes("const int Point::ORIGIN = 0"));
+  assert.ok((await hoverAt(classes + "Holder h = new Holder();\nstring l = h->la|bel;")).includes("late string Holder::label"));
+  assert.ok((await hoverAt(classes + "Holder h = new Holder();\n?Point p = h->po|int;")).includes("?Point Holder::point"));
 });
 
 test("completion with auto-import", async () => {

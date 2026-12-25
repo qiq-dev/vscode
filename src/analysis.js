@@ -17,7 +17,7 @@ const KEYWORDS = [
   "if", "else", "foreach", "while", "switch", "case", "default", "break", "continue", "return",
   "try", "catch", "finally", "throw", "as", "new", "function", "fn", "class", "interface", "enum", "extends",
   "implements", "abstract", "final", "static", "public", "private", "protected", "import", "from",
-  "true", "false", "null", "this", "self", "parent", "print", "println", "map", "instanceof", "const", "readonly",
+  "true", "false", "null", "this", "self", "parent", "print", "println", "map", "instanceof", "const", "readonly", "late",
 ];
 
 /** Whether an f-string starts at `i`: an `f` that begins a word, then `"`. */
@@ -552,7 +552,7 @@ function parseMembers(text, masked, cls) {
       const statement = masked.slice(statementStart, i);
       const leading = statement.length - statement.trimStart().length;
       const start = statementStart + leading;
-      const modifiers = statement.trim().match(/^((?:(?:public|private|protected|static|final|abstract|readonly)\s+)*)/)[1];
+      const modifiers = statement.trim().match(/^((?:(?:public|private|protected|static|final|abstract|readonly|late)\s+)*)/)[1];
       const rest = statement.trim().slice(modifiers.length);
       const visibility = (modifiers.match(/\b(public|private|protected)\b/) || [, "public"])[1];
       const isStatic = /\bstatic\b/.test(modifiers);
@@ -623,6 +623,7 @@ function parseMembers(text, masked, cls) {
             visibility,
             static: isStatic,
             readonly: /\breadonly\b/.test(modifiers),
+            late: /\blate\b/.test(modifiers),
             offset: start,
             doc: docCommentAbove(text, start),
           });
@@ -683,9 +684,18 @@ function enclosingFunctions(text, masked, offset) {
   return result;
 }
 
-// `?int` is the nullable form of int (and of double, bool, and byte); a
-// generic class takes type arguments, as in Box<int>.
-const TYPE_PATTERN = `(?:\\?(?:int|double|bool|byte)\\b|int|double|bool|byte|string|char|map\\s*\\[[^;{}=]*?\\]|[A-Z][A-Za-z0-9_]*(?:\\s*<[^;{}=()]*>)?)(?:\\s*\\[\\s*\\])*`;
+// `?int`, `?User`, `?(int[])`: the type, or null; a generic class takes
+// type arguments, as in Box<int>.
+const BASE_TYPE = `(?:int|double|bool|byte|string|char|map\\s*\\[[^;{}=]*?\\]|[A-Z][A-Za-z0-9_]*(?:\\s*<[^;{}=()]*>)?)`;
+const TYPE_PATTERN = `(?:\\?\\s*\\(\\s*${BASE_TYPE}(?:\\s*\\[\\s*\\])*\\s*\\)|\\??${BASE_TYPE})(?:\\s*\\[\\s*\\])*`;
+
+/** `?User` -> User, `?(int[])` -> int[]: the type a ? type allows null in. */
+function withoutNull(type) {
+  if (!type) return type;
+  const wrapped = type.match(/^\?\s*\((.*)\)$/s);
+  if (wrapped) return normalizeType(wrapped[1]);
+  return type.replace(/^\?\s*/, "");
+}
 
 /** The variables visible at `offset`, each {name, type}, with `type` null
  * when it can't be told. `doc` is from parseDocument(text). Later
@@ -1217,4 +1227,5 @@ module.exports = {
   completionContext,
   callAt,
   normalizeType,
+  withoutNull,
 };

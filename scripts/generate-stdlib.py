@@ -188,7 +188,7 @@ def parse_member(line):
     if rest.startswith(":"):
         returns = re.split(r"\s*[{;]\s*$|\s*\{", rest[1:].strip())[0].strip()
     return start.group(1), start.group(2), params, returns, start.group(3)
-PROPERTY = re.compile(r"^\s*((?:(?:public|private|protected|static|final|readonly)\s+)+)(.+?)\s+(\w+)\s*(?:=.*)?;")
+PROPERTY = re.compile(r"^\s*((?:(?:public|private|protected|static|final|readonly|late)\s+)+)(.+?)\s+(\w+)\s*(?:=.*)?;")
 # A class or interface, with type parameters (`interface Iterator<T>`) and
 # generic interfaces (`implements Iterator<Row>`).
 # The parent (or, for an interface, the interfaces it extends) can be
@@ -257,6 +257,7 @@ def classes():
                             "type": type_.strip(),
                             "static": "static" in modifiers,
                             "readonly": "readonly" in modifiers,
+                            "late": "late" in modifiers,
                             "doc": " ".join(comment).strip(),
                         })
             comment = []

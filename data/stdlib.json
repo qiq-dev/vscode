@@ -648,7 +648,7 @@
      "doc": "The character to start searching from."
     }
    ],
-   "returns": "RegexMatch",
+   "returns": "?RegexMatch",
    "summary": "Find the first match of a pattern",
    "doc": "Searches `subject` for `pattern` and returns the first match as a RegexMatch, with its text, position, and groups. Like PHP's `preg_match($pattern, $subject, $matches)`, but the match is returned rather than written into `$matches`.",
    "module": "std/regex",
@@ -817,7 +817,7 @@
     },
     {
      "name": "delimiter",
-     "type": "string",
+     "type": "?string",
      "default": "null",
      "doc": "The pattern's delimiter, if it isn't one of the characters escaped anyway."
     }
@@ -1388,6 +1388,28 @@
    "module": null,
    "category": "Arrays"
   },
+  "array_repeat": {
+   "name": "array_repeat",
+   "params": [
+    {
+     "name": "value",
+     "type": "T",
+     "default": null,
+     "doc": "The value of every element."
+    },
+    {
+     "name": "count",
+     "type": "int",
+     "default": null,
+     "doc": "How many elements."
+    }
+   ],
+   "returns": "T[]",
+   "summary": "An array of one value, repeated",
+   "doc": "Returns a new array of `count` elements, each `value`, like PHP's `array_fill(0, count, value)`. It's how to start an array of strings or objects at a size, which `new string[count]` can't do, since a string can't be `null`. An object, array, or map `value` is the same one in every element: for an array of arrays of their own, use `new int[][count]`, and for objects of their own, start with `[]` and append each.",
+   "module": null,
+   "category": "Arrays"
+  },
   "array_push": {
    "name": "array_push",
    "params": [
@@ -1760,9 +1782,9 @@
      "doc": "Called with each element until it returns true."
     }
    ],
-   "returns": "T",
+   "returns": "?T",
    "summary": "The first element a callback accepts",
-   "doc": "Returns the first element for which `callback` returns `true`, or `null` if there is none, like PHP 8.4's `array_find`. The rest of the elements aren't looked at. Ints, doubles, bools, bytes, and chars can't be `null`, so for arrays of them, use array_find_index.",
+   "doc": "Returns the first element for which `callback` returns `true`, or `null` if there is none, like PHP 8.4's `array_find`. The rest of the elements aren't looked at. For arrays of ints, doubles, bools, bytes, and chars, use array_find_index.",
    "module": null,
    "category": "Arrays"
   },
@@ -3097,7 +3119,7 @@
    ],
    "returns": "the type it's used as",
    "summary": "Convert JSON to a typed value",
-   "doc": "Parses `text` and builds a value of the type the result is used as, checking that the JSON matches it:\n\n\n- The type comes from where the call is used: `User user = json_decode(text);`, an assignment, a property, an argument, or a return value. Without one, such as in `print(json_decode(text))`, it's a compile error. In generic code the type can be a type parameter (`T`, `T[]`, `map[string, T]`): each copy of the code decodes into its own class (see Generics).\n\n- For a class, the JSON object's keys are matched to public properties by name. Keys the class doesn't have are ignored, and properties the JSON doesn't mention keep the default their class declares, as with `new` (`public int port = 80;` stays 80), or zero, `false`, or `null` for one without a default. The constructor isn't called. The class, and every class reachable through its public properties, must be concrete, which the compiler checks.\n\n- `null` is accepted wherever a string, char, array, map, or object is expected. If a key appears twice, the last value wins.",
+   "doc": "Parses `text` and builds a value of the type the result is used as, checking that the JSON matches it:\n\n\n- The type comes from where the call is used: `User user = json_decode(text);`, an assignment, a property, an argument, or a return value. Without one, such as in `print(json_decode(text))`, it's a compile error. In generic code the type can be a type parameter (`T`, `T[]`, `map[string, T]`): each copy of the code decodes into its own class (see Generics).\n\n- For a class, the JSON object's keys are matched to public properties by name. Keys the class doesn't have are ignored, and properties the JSON doesn't mention keep the default their class declares, as with `new` (`public int port = 80;` stays 80). One without a default is zero, `false`, `null` (for a `?` type), or empty (for an array or map); a string, char, or object without a default, such as a `late` one, must be in the JSON, or it's an error. The constructor isn't called. The class, and every class reachable through its public properties, must be concrete, which the compiler checks.\n\n- `null` is accepted where a `?` type is expected, and is an error anywhere else. If a key appears twice, the last value wins.",
    "module": null,
    "category": "JSON"
   },
@@ -3118,14 +3140,14 @@
     },
     {
      "name": "body",
-     "type": "string",
+     "type": "?string",
      "default": "null",
      "doc": "The request body, sent as is; `null` for none."
     },
     {
      "name": "headers",
      "type": "map[string, string]",
-     "default": "null",
+     "default": "{}",
      "doc": "Headers to send, added to the defaults."
     },
     {
@@ -3153,7 +3175,7 @@
     {
      "name": "headers",
      "type": "map[string, string]",
-     "default": "null",
+     "default": "{}",
      "doc": "Headers to send."
     },
     {
@@ -3187,7 +3209,7 @@
     {
      "name": "headers",
      "type": "map[string, string]",
-     "default": "null",
+     "default": "{}",
      "doc": "Headers to send."
     },
     {
@@ -3453,7 +3475,7 @@
     },
     {
      "name": "protocols",
-     "type": "string[]",
+     "type": "?(string[])",
      "default": "null",
      "doc": "The subprotocols this server speaks. Of those the client offers, the first that's in this list is chosen, and `protocol()` says which. By default, none is chosen."
     },
@@ -3476,7 +3498,7 @@
      "doc": "Whether to agree to compress messages (permessage-deflate) when the client offers it; see How it works."
     }
    ],
-   "returns": "WebSocket",
+   "returns": "?WebSocket",
    "summary": "Accept a WebSocket request in an HTTP handler",
    "doc": "Checks that `r` is a WebSocket handshake, sends `101 Switching Protocols`, and returns the WebSocket, which owns the connection from then on: the server sends no response of its own, and the WebSocket stays open after the handler returns, until one end closes it. The request gives its `concurrency` slot back, and the WebSocket counts against `http_serve`'s `maxWebSockets` instead.",
    "module": "std/net/websocket",
@@ -4003,7 +4025,7 @@
      "doc": "The variable's name, such as `HOME`."
     }
    ],
-   "returns": "string",
+   "returns": "?string",
    "summary": "Read an environment variable",
    "doc": "Returns the value of the environment variable `name`, or `null` if it isn't set. An empty value is an empty string, not `null`.",
    "module": "std/os",
@@ -4067,20 +4089,20 @@
     },
     {
      "name": "input",
-     "type": "string",
+     "type": "?string",
      "default": "null",
      "doc": "Text written to the command's standard input. Without it, the command's standard input is empty."
     },
     {
      "name": "cwd",
-     "type": "string",
+     "type": "?string",
      "default": "null",
      "doc": "The directory the command runs in; the program's own by default."
     },
     {
      "name": "env",
      "type": "map[string, string]",
-     "default": "null",
+     "default": "{}",
      "doc": "Environment variables to add or replace for the command. It also gets the program's other variables."
     },
     {
@@ -4107,20 +4129,20 @@
     },
     {
      "name": "input",
-     "type": "string",
+     "type": "?string",
      "default": "null",
      "doc": "Text written to the command's standard input."
     },
     {
      "name": "cwd",
-     "type": "string",
+     "type": "?string",
      "default": "null",
      "doc": "The directory the command runs in."
     },
     {
      "name": "env",
      "type": "map[string, string]",
-     "default": "null",
+     "default": "{}",
      "doc": "Environment variables to add or replace."
     },
     {
@@ -4149,6 +4171,22 @@
    "returns": "Task<T>",
    "summary": "Start a function as a task",
    "doc": "Starts `body` as a task, running concurrently with the code that started it, and returns the Task. The task first runs when the code that started it waits, as in `await`. Its `await()` gives the result, or throws the exception the task threw.",
+   "module": "std/async",
+   "category": "Tasks"
+  },
+  "lazy": {
+   "name": "lazy",
+   "params": [
+    {
+     "name": "body",
+     "type": "function(): T",
+     "default": null,
+     "doc": "The function to run; what it returns is the task's result."
+    }
+   ],
+   "returns": "Task<T>",
+   "summary": "Make a task that starts when awaited",
+   "doc": "Makes `body` a Task that doesn't start until something calls its `await()`; then it runs as one from spawn would, and `await` gives its result. A lazy task that's never awaited never runs. One cancelled before it's awaited never runs either, and `await` throws `CancelledException`.",
    "module": "std/async",
    "category": "Tasks"
   },
@@ -4894,7 +4932,7 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "string",
+     "returns": "?string",
      "doc": "The next line without its line ending (\"\\n\" or \"\\r\\n\"), or null at the end of the file. Throws InvalidUtf8Exception if the line isn't UTF-8."
     },
     {
@@ -4958,7 +4996,7 @@
      "static": false,
      "params": [],
      "returns": "string",
-     "doc": "The next line, as readLine() reads it."
+     "doc": "The next line, as readLine() reads it (\"\" if there's none after all)."
     },
     {
      "name": "eof",
@@ -5280,7 +5318,7 @@
      "params": [
       {
        "name": "zone",
-       "type": "string",
+       "type": "?string",
        "default": "null"
       }
      ],
@@ -5330,7 +5368,7 @@
       },
       {
        "name": "zone",
-       "type": "string",
+       "type": "?string",
        "default": "null"
       }
      ],
@@ -5350,7 +5388,7 @@
       },
       {
        "name": "zone",
-       "type": "string",
+       "type": "?string",
        "default": "null"
       }
      ],
@@ -5370,7 +5408,7 @@
       },
       {
        "name": "zone",
-       "type": "string",
+       "type": "?string",
        "default": "null"
       }
      ],
@@ -5390,12 +5428,12 @@
       },
       {
        "name": "format",
-       "type": "string",
+       "type": "?string",
        "default": "null"
       },
       {
        "name": "zone",
-       "type": "string",
+       "type": "?string",
        "default": "null"
       }
      ],
@@ -5536,12 +5574,12 @@
      "params": [
       {
        "name": "zone",
-       "type": "string",
+       "type": "?string",
        "default": null
       }
      ],
      "returns": "DateTime",
-     "doc": "The same instant on another zone's clock."
+     "doc": "The same instant on another zone's clock (null: the default zone's)."
     },
     {
      "name": "withDate",
@@ -5893,6 +5931,7 @@
      "type": "int",
      "static": false,
      "readonly": true,
+     "late": false,
      "doc": "The exit status: 0 for success, 1 to 255 for failure, and 128 plus the signal's number if a signal ended the command."
     },
     {
@@ -5900,6 +5939,7 @@
      "type": "string",
      "static": false,
      "readonly": true,
+     "late": false,
      "doc": "Everything the command wrote to standard output."
     },
     {
@@ -5907,6 +5947,7 @@
      "type": "string",
      "static": false,
      "readonly": true,
+     "late": false,
      "doc": "Everything the command wrote to standard error."
     }
    ],
@@ -6050,7 +6091,7 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "string",
+     "returns": "?string",
      "doc": "The next line without \"\\n\" or \"\\r\\n\", or null when the server has closed the connection. Bytes that aren't valid UTF-8 become U+FFFD."
     },
     {
@@ -6137,7 +6178,7 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "string",
+     "returns": "?string",
      "doc": "The scheme, in lower case (\"https\"), or null for a relative URL."
     },
     {
@@ -6146,7 +6187,7 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "string",
+     "returns": "?string",
      "doc": "The user and password before the host, or null."
     },
     {
@@ -6155,7 +6196,7 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "string",
+     "returns": "?string",
      "doc": ""
     },
     {
@@ -6164,7 +6205,7 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "string",
+     "returns": "?string",
      "doc": "The host without brackets (\"example.com\", \"::1\"), or null without one; \"\" for an empty one, as in file:///tmp/a."
     },
     {
@@ -6200,7 +6241,7 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "string",
+     "returns": "?string",
      "doc": "What follows \"?\", escaped, or null when there's no \"?\"."
     },
     {
@@ -6209,7 +6250,7 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "string",
+     "returns": "?string",
      "doc": "What follows \"#\", unescaped, or null when there's no \"#\"."
     },
     {
@@ -6233,7 +6274,7 @@
        "default": null
       }
      ],
-     "returns": "string",
+     "returns": "?string",
      "doc": "The first value of the query parameter `name`, unescaped (\"+\" is a space), or null when there's none. \"?flag\" gives \"\" for flag."
     },
     {
@@ -6323,7 +6364,7 @@
      "params": [
       {
        "name": "raw",
-       "type": "string",
+       "type": "?string",
        "default": null
       }
      ],
@@ -6338,7 +6379,7 @@
      "params": [
       {
        "name": "scheme",
-       "type": "string",
+       "type": "?string",
        "default": null
       }
      ],
@@ -6353,12 +6394,12 @@
      "params": [
       {
        "name": "user",
-       "type": "string",
+       "type": "?string",
        "default": null
       },
       {
        "name": "password",
-       "type": "string",
+       "type": "?string",
        "default": "null"
       }
      ],
@@ -6373,7 +6414,7 @@
      "params": [
       {
        "name": "host",
-       "type": "string",
+       "type": "?string",
        "default": null
       }
      ],
@@ -6418,7 +6459,7 @@
      "params": [
       {
        "name": "fragment",
-       "type": "string",
+       "type": "?string",
        "default": null
       }
      ],
@@ -6474,6 +6515,7 @@
      "type": "int",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "The status code, such as 200, and its reason phrase, such as \"OK\"."
     },
     {
@@ -6481,6 +6523,7 @@
      "type": "string",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": ""
     },
     {
@@ -6488,6 +6531,7 @@
      "type": "map[string, string]",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "Header names in lowercase; a header sent more than once has its values joined with \", \"."
     },
     {
@@ -6495,6 +6539,7 @@
      "type": "byte[]",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "The body, as bytes."
     },
     {
@@ -6502,6 +6547,7 @@
      "type": "string",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "The URL that answered, after any redirects."
     }
    ],
@@ -6562,7 +6608,7 @@
        "default": null
       }
      ],
-     "returns": "string",
+     "returns": "?string",
      "doc": "A header's value, by name in any case, or null if it wasn't sent."
     },
     {
@@ -6602,6 +6648,7 @@
      "type": "string",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "\"GET\", \"POST\", ... in upper case."
     },
     {
@@ -6609,6 +6656,7 @@
      "type": "string",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "The path, percent-decoded: \"/files/a b.txt\"."
     },
     {
@@ -6616,6 +6664,7 @@
      "type": "string",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "The path as the client sent it: \"/files/a%20b.txt\"."
     },
     {
@@ -6623,6 +6672,7 @@
      "type": "string",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "What follows \"?\" in the URL, or \"\"."
     },
     {
@@ -6630,6 +6680,7 @@
      "type": "string",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "\"HTTP/1.1\" or \"HTTP/1.0\"."
     },
     {
@@ -6637,6 +6688,7 @@
      "type": "string",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "\"http\", or \"https\" when a trusted proxy says the client used HTTPS (see http_serve's trustProxy)."
     },
     {
@@ -6644,6 +6696,7 @@
      "type": "map[string, string]",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "Header names in lower case. Repeated headers are joined with \", \"."
     },
     {
@@ -6651,6 +6704,7 @@
      "type": "byte[]",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": ""
     },
     {
@@ -6658,6 +6712,7 @@
      "type": "string",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "\"address:port\" of the client; \"unix\" for a client of a Unix socket. With http_serve's trustProxy, the address a proxy such as nginx forwarded, without a port."
     },
     {
@@ -6665,6 +6720,7 @@
      "type": "map[string, string]",
      "static": false,
      "readonly": false,
+     "late": false,
      "doc": "The path's wildcards, set by Router."
     }
    ],
@@ -6744,7 +6800,7 @@
        "default": null
       }
      ],
-     "returns": "string",
+     "returns": "?string",
      "doc": ""
     },
     {
@@ -6759,7 +6815,7 @@
        "default": null
       }
      ],
-     "returns": "string",
+     "returns": "?string",
      "doc": "A query string field (\"?page=2\"), or null."
     },
     {
@@ -6774,7 +6830,7 @@
        "default": null
       }
      ],
-     "returns": "string",
+     "returns": "?string",
      "doc": "A field of a form posted as application/x-www-form-urlencoded, then of the query string, or null."
     },
     {
@@ -6789,7 +6845,7 @@
        "default": null
       }
      ],
-     "returns": "string",
+     "returns": "?string",
      "doc": "The value of a wildcard in the Router pattern that matched, such as \"id\" in \"/items/{id}\", or null."
     }
    ]
@@ -6872,7 +6928,7 @@
        "default": null
       }
      ],
-     "returns": "string",
+     "returns": "?string",
      "doc": "A header set so far (the name in any case), or null."
     },
     {
@@ -6938,7 +6994,7 @@
       },
       {
        "name": "message",
-       "type": "string",
+       "type": "?string",
        "default": "null"
       }
      ],
@@ -7593,7 +7649,37 @@
       }
      ],
      "returns": "string",
-     "doc": "A TEXT column (or a PostgreSQL numeric, as its exact text), or null when it's NULL (so `?? \"\"` gives a default). Text that isn't valid UTF-8 can only be read with getBytes."
+     "doc": "A TEXT column (or a PostgreSQL numeric, as its exact text). Throws when it's NULL or holds another type; getStringOrNull gives null for NULL. Text that isn't valid UTF-8 can only be read with getBytes."
+    },
+    {
+     "name": "getStringOrNull",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "column",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "?string",
+     "doc": "A TEXT column, or null when it's NULL (so `?? \"\"` gives a default)."
+    },
+    {
+     "name": "getBytesOrNull",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "column",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "?(byte[])",
+     "doc": "A BLOB column, or null when it's NULL. Also reads TEXT that isn't valid UTF-8."
     },
     {
      "name": "getBytes",
@@ -7608,7 +7694,27 @@
       }
      ],
      "returns": "byte[]",
-     "doc": "A BLOB column, or null when it's NULL. Also reads TEXT that isn't valid UTF-8."
+     "doc": "A BLOB column (or TEXT that isn't valid UTF-8). Throws when it's NULL or holds another type."
+    },
+    {
+     "name": "getDateTimeOrNull",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "column",
+       "type": "string",
+       "default": null
+      },
+      {
+       "name": "zone",
+       "type": "?string",
+       "default": "null"
+      }
+     ],
+     "returns": "?DateTime",
+     "doc": "A date and time column as a DateTime, or null when it's NULL: text such as a PostgreSQL timestamptz or a MySQL DATETIME (see DateTime::parse; a time without an offset is in `zone`, or the default zone), or an INTEGER Unix timestamp."
     },
     {
      "name": "getDateTime",
@@ -7623,12 +7729,12 @@
       },
       {
        "name": "zone",
-       "type": "string",
+       "type": "?string",
        "default": "null"
       }
      ],
      "returns": "DateTime",
-     "doc": "A date and time column as a DateTime, or null when it's NULL: text such as a PostgreSQL timestamptz or a MySQL DATETIME (see DateTime::parse; a time without an offset is in `zone`, or the default zone), or an INTEGER Unix timestamp."
+     "doc": "The same, throwing when the column is NULL."
     },
     {
      "name": "toMap",
@@ -7636,7 +7742,7 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "map[string, string]",
+     "returns": "map[string, ?string]",
      "doc": "The row as text, for printing and debugging: each column's value written as print writes it, NULL as null, and bytes as \"(N bytes)\"."
     }
    ]
@@ -7687,7 +7793,7 @@
      "static": false,
      "params": [],
      "returns": "Row",
-     "doc": "The next row, or null after the last."
+     "doc": "The next row. Throws OutOfRangeException after the last: check hasNext() first, as foreach does."
     },
     {
      "name": "fetch",
@@ -7823,7 +7929,7 @@
        "variadic": true
       }
      ],
-     "returns": "Row",
+     "returns": "?Row",
      "doc": "The first row of a query, or null when there is none. The rest of the rows aren't read."
     },
     {
@@ -8034,6 +8140,7 @@
      "type": "string",
      "static": false,
      "readonly": true,
+     "late": false,
      "doc": "The whole match."
     },
     {
@@ -8041,6 +8148,7 @@
      "type": "int",
      "static": false,
      "readonly": true,
+     "late": false,
      "doc": "The positions of its first character and of the character after its last, so `end - start` is its length."
     },
     {
@@ -8048,13 +8156,15 @@
      "type": "int",
      "static": false,
      "readonly": true,
+     "late": false,
      "doc": ""
     },
     {
      "name": "groups",
-     "type": "string[]",
+     "type": "?string[]",
      "static": false,
      "readonly": true,
+     "late": false,
      "doc": "The whole match (element 0), then each group, in the order their opening parentheses appear. A group that took no part in the match, such as an unused alternative, is null."
     }
    ],
@@ -8067,7 +8177,7 @@
      "params": [
       {
        "name": "groups",
-       "type": "string[]",
+       "type": "?string[]",
        "default": null
       },
       {
@@ -8096,7 +8206,7 @@
        "default": null
       }
      ],
-     "returns": "string",
+     "returns": "?string",
      "doc": "A group by number: 0 for the whole match, 1 for the first group. Null if the group took no part in the match. Throws OutOfRangeException if the pattern has no such group."
     },
     {
@@ -8111,7 +8221,7 @@
        "default": null
       }
      ],
-     "returns": "string",
+     "returns": "?string",
      "doc": "A named group, written (?<name>...), or null if it took no part in the match. Throws InvalidArgumentException if the pattern has no group with that name."
     },
     {
@@ -8150,7 +8260,7 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "map[string, string]",
+     "returns": "map[string, ?string]",
      "doc": "The names of the named groups, each with its value (null for one that took no part in the match)."
     }
    ]
@@ -8460,7 +8570,7 @@
      "static": false,
      "params": [],
      "returns": "string[]",
-     "doc": "The next record's fields, or null at the end of the file."
+     "doc": "The next record's fields. Throws OutOfRangeException at the end of the file: check hasNext() first, as foreach does."
     },
     {
      "name": "line",
@@ -10010,7 +10120,7 @@
    "final": true,
    "abstract": false,
    "module": "std/async",
-   "doc": "A function running as a task, which returns a T: spawn's result.",
+   "doc": "A function running as a task, which returns a T: spawn's and lazy's result.",
    "properties": [],
    "methods": [
     {
@@ -10020,7 +10130,7 @@
      "static": false,
      "params": [],
      "returns": "T",
-     "doc": "Waits for the task to end and returns its result. If the task threw, this throws the same exception."
+     "doc": "Waits for the task to end and returns its result. If the task threw, this throws the same exception. A lazy task starts here, the first time."
     }
    ]
   },
@@ -10171,12 +10281,12 @@
       },
       {
        "name": "data",
-       "type": "byte[]",
+       "type": "?(byte[])",
        "default": null
       },
       {
        "name": "content",
-       "type": "string",
+       "type": "?string",
        "default": null
       }
      ],
@@ -10241,11 +10351,11 @@
       {
        "name": "headers",
        "type": "map[string, string]",
-       "default": "null"
+       "default": "{}"
       },
       {
        "name": "protocols",
-       "type": "string[]",
+       "type": "?(string[])",
        "default": "null"
       },
       {
@@ -10368,7 +10478,7 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "WebSocketMessage",
+     "returns": "?WebSocketMessage",
      "doc": "The next message, or null once the connection has closed (closeCode() says why). Pings are answered and fragments joined while waiting."
     },
     {
@@ -10407,7 +10517,7 @@
      "static": false,
      "params": [],
      "returns": "WebSocketMessage",
-     "doc": ""
+     "doc": "The next message. Throws OutOfRangeException once the connection is closed: check hasNext() first, as foreach does."
     }
    ]
   }
