@@ -6228,8 +6228,8 @@
      "typeBounds": {},
      "static": false,
      "params": [],
-     "returns": "int",
-     "doc": "The port, or 0 when the URL doesn't give one."
+     "returns": "?int",
+     "doc": "The port, or null when the URL doesn't give one."
     },
     {
      "name": "path",
@@ -6443,12 +6443,12 @@
      "params": [
       {
        "name": "port",
-       "type": "int",
+       "type": "?int",
        "default": null
       }
      ],
      "returns": "Url",
-     "doc": "With another port, or none for 0."
+     "doc": "With another port, or none for null."
     },
     {
      "name": "withPath",
