@@ -133,6 +133,8 @@ for (int k = 0; k < 2; k++) total--;
 bool digit = ctype_digit(item[0]);
 class Lazy { public late ?(int[]) xs; public ?User owner = null; }
 ?string maybe = ok ?(1) : null;
+enum Option<T> { case Some(T value); case None; }
+if (found instanceof Option::Some(hit)) print(hit);
 `;
 
 (async () => {
@@ -250,6 +252,10 @@ class Lazy { public late ?(int[]) xs; public ?User owner = null; }
     ["??", 1, "keyword.operator.null-coalescing.qiq"],
     ["null", 1, "constant.language.qiq"],
     ["Shape::", 1, "entity.name.type.class.qiq"],
+    ["Option<T>", 1, "entity.name.type.class.qiq"],
+    ["Some(T", 1, "entity.name.type.qiq"],
+    ["T value", 1, "entity.name.type.qiq"],
+    ["Option::Some(hit", 1, "entity.name.type.class.qiq"],
     ["create", 1, "entity.name.function.member.qiq"],
     ["this", 1, "variable.language.this.qiq"],
     ["parent", 1, "variable.language.qiq"],

@@ -216,6 +216,18 @@ test("enums", () => {
   assert.strictEqual(analysis.parseDocument('string enum = "x";').classes.length, 0);
 });
 
+test("enums whose cases carry values", () => {
+  const doc = analysis.parseDocument("enum Option<T> {\n    case Some(T value);\n    case None;\n    function isSome(): bool { return true; }\n}");
+  const [option] = doc.classes;
+  assert.deepStrictEqual(option.typeParams, ["T"]);
+  // A case with values is made like a static method; one without is a case.
+  assert.deepStrictEqual(
+    option.methods.map((m) => [m.name, m.static, m.returns, m.params.map((p) => `${p.type} ${p.name}`)]),
+    [["Some", true, "Option<T>", ["T value"]], ["isSome", false, "bool", []]]
+  );
+  assert.deepStrictEqual(option.properties.map((p) => [p.name, !!p.enumCase]), [["None", true]]);
+});
+
 test("variadic parameters", () => {
   assert.deepStrictEqual(analysis.parseParameter("string ...parts"), { type: "string[]", name: "parts", default: null, variadic: true });
   assert.deepStrictEqual(analysis.parseParameter("map[string, int]... counts"), { type: "map[string, int][]", name: "counts", default: null, variadic: true });

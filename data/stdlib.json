@@ -3169,7 +3169,7 @@
    ],
    "returns": "string",
    "summary": "Convert a value to JSON",
-   "doc": "Returns the JSON text for `value`. Objects are written with their public properties, in the order they're declared (inherited properties first); private and protected properties are left out. Maps are written in insertion order, as PHP writes arrays. A case of a backed enum is written as its value, and a case of a pure enum as its name, a string.",
+   "doc": "Returns the JSON text for `value`. Objects are written with their public properties, in the order they're declared (inherited properties first); private and protected properties are left out. Maps are written in insertion order, as PHP writes arrays. A case of a backed enum is written as its value, a case of a pure enum as its name, a string, and a case that carries values as an object whose `\"type\"` is the case's name, followed by its values: `{\"type\":\"Rect\",\"width\":2,\"height\":3}`.",
    "module": null,
    "category": "JSON"
   },
@@ -3185,7 +3185,7 @@
    ],
    "returns": "the type it's used as",
    "summary": "Convert JSON to a typed value",
-   "doc": "Parses `text` and builds a value of the type the result is used as, checking that the JSON matches it:\n\n\n- The type comes from where the call is used: `User user = json_decode(text);`, an assignment, a property, an argument, or a return value. Without one, such as in `print(json_decode(text))`, it's a compile error. In generic code the type can be a type parameter (`T`, `T[]`, `map[string, T]`): each copy of the code decodes into its own class (see Generics).\n\n- For a class, the JSON object's keys are matched to public properties by name. Keys the class doesn't have are ignored, and properties the JSON doesn't mention keep the default their class declares, as with `new` (`public int port = 80;` stays 80). One without a default is zero, `false`, `null` (for a `?` type), or empty (for an array or map); a string, char, or object without a default must be in the JSON, or it's an error. The constructor isn't called, so such classes are best written with promoted constructor parameters (see Classes). The class, and every class reachable through its public properties, must be concrete, which the compiler checks.\n\n- `null` is accepted where a `?` type is expected, and is an error anywhere else. If a key appears twice, the last value wins.",
+   "doc": "Parses `text` and builds a value of the type the result is used as, checking that the JSON matches it:\n\n\n- The type comes from where the call is used: `User user = json_decode(text);`, an assignment, a property, an argument, or a return value. Without one, such as in `print(json_decode(text))`, it's a compile error. In generic code the type can be a type parameter (`T`, `T[]`, `map[string, T]`): each copy of the code decodes into its own class (see Generics).\n\n- For a class, the JSON object's keys are matched to public properties by name. Keys the class doesn't have are ignored, and properties the JSON doesn't mention keep the default their class declares, as with `new` (`public int port = 80;` stays 80). One without a default is zero, `false`, `null` (for a `?` type), or empty (for an array or map); a string, char, or object without a default must be in the JSON, or it's an error. The constructor isn't called, so such classes are best written with promoted constructor parameters (see Classes). The class, and every class reachable through its public properties, must be concrete, which the compiler checks.\n\n- For an enum whose cases carry values, the object's `\"type\"` names the case, which is then read as a class with the case's values as its properties.\n\n- `null` is accepted where a `?` type is expected, and is an error anywhere else. If a key appears twice, the last value wins.",
    "module": null,
    "category": "JSON"
   },
@@ -4879,6 +4879,110 @@
    "properties": [],
    "methods": []
   },
+  "Result": {
+   "name": "Result",
+   "kind": "enum",
+   "extends": null,
+   "typeParams": [
+    "T",
+    "E"
+   ],
+   "typeBounds": {
+    "T": null,
+    "E": null
+   },
+   "interfaces": [],
+   "final": false,
+   "abstract": false,
+   "module": null,
+   "doc": "",
+   "properties": [],
+   "methods": [
+    {
+     "name": "Ok",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "enumCase": true,
+     "params": [
+      {
+       "name": "value",
+       "type": "T",
+       "default": null
+      }
+     ],
+     "returns": "Result<T, E>",
+     "doc": ""
+    },
+    {
+     "name": "Err",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "enumCase": true,
+     "params": [
+      {
+       "name": "error",
+       "type": "E",
+       "default": null
+      }
+     ],
+     "returns": "Result<T, E>",
+     "doc": ""
+    },
+    {
+     "name": "isOk",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "bool",
+     "doc": "Whether this is a Result::Ok."
+    },
+    {
+     "name": "isErr",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "bool",
+     "doc": "Whether this is a Result::Err."
+    },
+    {
+     "name": "unwrap",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "T",
+     "doc": "The value; for a Result::Err, throws LogicException."
+    },
+    {
+     "name": "unwrapOr",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "fallback",
+       "type": "T",
+       "default": null
+      }
+     ],
+     "returns": "T",
+     "doc": "The value, or `fallback` for a Result::Err."
+    },
+    {
+     "name": "unwrapErr",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "E",
+     "doc": "The error; for a Result::Ok, throws LogicException."
+    }
+   ]
+  },
   "Iterator": {
    "name": "Iterator",
    "kind": "interface",
@@ -5456,6 +5560,56 @@
      "doc": "A date and time on `zone`'s clock. Throws InvalidArgumentException for fields that don't make a date or time, such as April 31."
     },
     {
+     "name": "tryOf",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "year",
+       "type": "int",
+       "default": null
+      },
+      {
+       "name": "month",
+       "type": "int",
+       "default": null
+      },
+      {
+       "name": "day",
+       "type": "int",
+       "default": null
+      },
+      {
+       "name": "hour",
+       "type": "int",
+       "default": "0"
+      },
+      {
+       "name": "minute",
+       "type": "int",
+       "default": "0"
+      },
+      {
+       "name": "second",
+       "type": "int",
+       "default": "0"
+      },
+      {
+       "name": "microsecond",
+       "type": "int",
+       "default": "0"
+      },
+      {
+       "name": "zone",
+       "type": "?string",
+       "default": "null"
+      }
+     ],
+     "returns": "Result<DateTime, string>",
+     "doc": "DateTime::of, as a Result: Err with the message of(...) would throw."
+    },
+    {
      "name": "fromTimestamp",
      "typeParams": [],
      "typeBounds": {},
@@ -5519,6 +5673,31 @@
      ],
      "returns": "DateTime",
      "doc": "Reads a date and time. Without a format: ISO 8601 and what databases write, such as \"2026-11-22\", \"2026-11-22 10:30:00\", or \"2026-11-22T10:30:00.125+01:00\". With one: PHP's createFromFormat letters, as in parse(\"22/11/2026 10:30\", \"d/m/Y H:i\"). A time with an offset or zone of its own is in it; others are in `zone` (or the default zone). Throws InvalidArgumentException when it can't."
+    },
+    {
+     "name": "tryParse",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "default": null
+      },
+      {
+       "name": "format",
+       "type": "?string",
+       "default": "null"
+      },
+      {
+       "name": "zone",
+       "type": "?string",
+       "default": "null"
+      }
+     ],
+     "returns": "Result<DateTime, string>",
+     "doc": "DateTime::parse, as a Result: Err with the message parse(...) would throw, for text that may not be a date."
     },
     {
      "name": "year",
@@ -6251,6 +6430,21 @@
      ],
      "returns": "Url",
      "doc": "Reads a URL, absolute (\"https://example.com/a?b=c#d\") or relative (\"../a\", \"?page=2\"). Characters that should have been escaped, such as a space, are accepted and escaped. Throws InvalidArgumentException for one that can't be read: a bad %-escape, a port that isn't a number from 0 to 65535, or a host with characters a host can't have."
+    },
+    {
+     "name": "tryParse",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "text",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "Result<Url, string>",
+     "doc": "Url::parse, as a Result: Err with the message parse(...) would throw."
     },
     {
      "name": "scheme",
@@ -7227,6 +7421,21 @@
      "doc": "The key in `pem`, such as \"-----BEGIN PRIVATE KEY-----\" from `openssl genpkey`, or \"-----BEGIN EC PRIVATE KEY-----\" or \"RSA PRIVATE KEY\". Throws InvalidArgumentException if it isn't a private key, is encrypted with a password, or isn't a P-256 or RSA key."
     },
     {
+     "name": "tryFromPem",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "pem",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "Result<PrivateKey, string>",
+     "doc": "PrivateKey::fromPem, as a Result: Err with the message fromPem(...) would throw."
+    },
+    {
      "name": "toPem",
      "typeParams": [],
      "typeBounds": {},
@@ -7297,6 +7506,21 @@
      ],
      "returns": "PublicKey",
      "doc": "The key in `pem`: \"-----BEGIN PUBLIC KEY-----\". Throws InvalidArgumentException if it isn't one, or isn't a P-256 or RSA key."
+    },
+    {
+     "name": "tryFromPem",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "pem",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "Result<PublicKey, string>",
+     "doc": "PublicKey::fromPem, as a Result: Err with the message fromPem(...) would throw."
     },
     {
      "name": "toPem",
@@ -7376,6 +7600,21 @@
      "doc": "The key toBytes() gave: 32 bytes. Throws InvalidArgumentException for any other length."
     },
     {
+     "name": "tryFromBytes",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "bytes",
+       "type": "byte[]",
+       "default": null
+      }
+     ],
+     "returns": "Result<SealingKey, string>",
+     "doc": "SealingKey::fromBytes, as a Result: Err with the message fromBytes(...) would throw."
+    },
+    {
      "name": "toBytes",
      "typeParams": [],
      "typeBounds": {},
@@ -7452,6 +7691,21 @@
      ],
      "returns": "SealingPublicKey",
      "doc": "The key toBytes() gave: 1216 bytes. Throws InvalidArgumentException if it isn't one."
+    },
+    {
+     "name": "tryFromBytes",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "bytes",
+       "type": "byte[]",
+       "default": null
+      }
+     ],
+     "returns": "Result<SealingPublicKey, string>",
+     "doc": "SealingPublicKey::fromBytes, as a Result: Err with the message fromBytes(...) would throw."
     },
     {
      "name": "toBytes",

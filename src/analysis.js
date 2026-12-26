@@ -518,6 +518,9 @@ function parseDocument(text) {
  * tryFrom(), as the compiler adds them. */
 function addEnumMembers(cls, backing) {
   cls.backing = backing;
+  // An enum whose cases carry values has neither: its values aren't a
+  // fixed list, and each case has values of its own.
+  if (cls.dataEnum) return;
   const property = (name, type, doc) => ({ name, type, visibility: "public", static: false, readonly: true, offset: cls.nameOffset, doc });
   cls.properties.push(property("name", "string", "The case's name."));
   if (backing) cls.properties.push(property("value", backing, "The case's value."));
@@ -584,7 +587,32 @@ function parseMembers(text, masked, cls) {
       } else if (c === ";" && cls.kind === "enum" && /^case\s/.test(rest)) {
         // `case Name [= value];`: one of the enum's values, read with Enum::Name.
         const enumCase = rest.match(new RegExp(`^case\\s+(${IDENT})\\s*(?:=\\s*([\\s\\S]*))?$`));
-        if (enumCase) {
+        // `case Circle(double radius);`: a case that carries values, made
+        // as Enum::Circle(1.5), like a static method returning the enum.
+        const valuesCase = rest.match(new RegExp(`^case\\s+(${IDENT})\\s*\\(`));
+        if (valuesCase) {
+          const open = start + statement.trim().indexOf("(", 0);
+          const close = matching(masked, open);
+          const params = splitTopLevel(text.slice(open + 1, close)).map(parseParameter).filter(Boolean);
+          const generic = cls.typeParams.length ? `<${cls.typeParams.join(", ")}>` : "";
+          cls.dataEnum = true;
+          cls.methods.push({
+            name: valuesCase[1],
+            typeParams: [],
+            typeBounds: {},
+            params,
+            returns: cls.name + generic,
+            start,
+            nameOffset: start + rest.indexOf(valuesCase[1]),
+            bodyStart: -1,
+            bodyEnd: -1,
+            visibility: "public",
+            static: true,
+            abstract: false,
+            enumCase: true,
+            doc: docCommentAbove(text, start),
+          });
+        } else if (enumCase) {
           const value = enumCase[2] !== undefined ? text.slice(start, i).replace(/^[\s\S]*?=\s*/, "").trim() : null;
           cls.properties.push({
             name: enumCase[1],

@@ -193,7 +193,7 @@ PROPERTY = re.compile(r"^\s*((?:(?:public|private|protected|static|final|readonl
 # generic interfaces (`implements Iterator<Row>`).
 # The parent (or, for an interface, the interfaces it extends) can be
 # generic too, even with a tuple type: `extends AbstractCollection<(K, V)>`.
-CLASS = re.compile(r"^(?:(?:final|abstract)\s+)*(class|interface)\s+(\w+)(?:\s*<([^{]*?)>)?(?:\s+extends\s+([\w\s,<>\[\]()]+?))?(?:\s+implements\s+([\w\s,<>\[\]()]+?))?\s*\{")
+CLASS = re.compile(r"^(?:(?:final|abstract)\s+)*(class|interface|enum)\s+(\w+)(?:\s*<([^{]*?)>)?(?:\s+extends\s+([\w\s,<>\[\]()]+?))?(?:\s+implements\s+([\w\s,<>\[\]()]+?))?\s*\{")
 
 
 def classes():
@@ -232,6 +232,33 @@ def classes():
                     result[current["name"]] = current
                 elif match:
                     current = None
+            elif depth == 1 and current is not None and stripped.startswith("case "):
+                # An enum's case: one that carries values is made like a
+                # static method returning the enum (`Result::Ok(1)`), as
+                # src/analysis.js reads a document's own enums.
+                case = re.match(r"case\s+(\w+)\s*(?:\((.*)\))?\s*;", stripped)
+                generic = f"<{', '.join(current['typeParams'])}>" if current["typeParams"] else ""
+                if case and case.group(2) is not None:
+                    current["methods"].append({
+                        "name": case.group(1),
+                        "typeParams": [],
+                        "typeBounds": {},
+                        "static": True,
+                        "enumCase": True,
+                        "params": [parse_param(p) for p in split_params(case.group(2))],
+                        "returns": current["name"] + generic,
+                        "doc": " ".join(comment).strip(),
+                    })
+                elif case:
+                    current["properties"].append({
+                        "name": case.group(1),
+                        "type": current["name"] + generic,
+                        "static": True,
+                        "readonly": True,
+                        "late": False,
+                        "enumCase": True,
+                        "doc": " ".join(comment).strip(),
+                    })
             elif depth == 1 and current is not None:
                 member = parse_member(line)
                 prop = PROPERTY.match(line) if not member else None
