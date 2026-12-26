@@ -3058,14 +3058,14 @@
    "params": [
     {
      "name": "seconds",
-     "type": "int",
+     "type": "double",
      "default": null,
-     "doc": "How long to pause."
+     "doc": "How long to pause, in seconds: `2`, or `0.25` for a quarter of a second."
     }
    ],
    "returns": "void",
-   "summary": "Pause for whole seconds",
-   "doc": "Pauses the program for `seconds` seconds.",
+   "summary": "Pause for some seconds",
+   "doc": "Pauses the program for `seconds` seconds, precise to the nanosecond. In a task, only that task pauses.",
    "module": "std/time",
    "category": "Date and time"
   },
@@ -3152,9 +3152,9 @@
     },
     {
      "name": "timeout",
-     "type": "int",
+     "type": "double",
      "default": "30",
-     "doc": "Seconds to wait for each connect, read, and write."
+     "doc": "Seconds to wait for each connect, read, and write, such as `30` or `2.5`."
     }
    ],
    "returns": "Response",
@@ -3180,9 +3180,9 @@
     },
     {
      "name": "timeout",
-     "type": "int",
+     "type": "double",
      "default": "30",
-     "doc": "Seconds to wait for each connect, read, and write."
+     "doc": "Seconds to wait for each connect, read, and write, such as `30` or `2.5`."
     }
    ],
    "returns": "Response",
@@ -3214,9 +3214,9 @@
     },
     {
      "name": "timeout",
-     "type": "int",
+     "type": "double",
      "default": "30",
-     "doc": "Seconds to wait for each connect, read, and write."
+     "doc": "Seconds to wait for each connect, read, and write, such as `30` or `2.5`."
     }
    ],
    "returns": "Response",
@@ -3487,7 +3487,7 @@
     },
     {
      "name": "pingInterval",
-     "type": "int",
+     "type": "double",
      "default": "30",
      "doc": "After how many quiet seconds to ping the client, which is then closed as lost if nothing comes back in as long again. `0` never pings."
     },
@@ -4107,9 +4107,9 @@
     },
     {
      "name": "timeout",
-     "type": "int",
+     "type": "double",
      "default": "0 (no limit)",
-     "doc": "Seconds the command may run before it's killed; 0 for no limit."
+     "doc": "Seconds the command may run before it's killed, such as `10` or `0.5`; 0 for no limit."
     }
    ],
    "returns": "ProcessResult",
@@ -4147,9 +4147,9 @@
     },
     {
      "name": "timeout",
-     "type": "int",
+     "type": "double",
      "default": "0 (no limit)",
-     "doc": "Seconds before the command is killed; 0 for no limit."
+     "doc": "Seconds before the command is killed, such as `10` or `0.5`; 0 for no limit."
     }
    ],
    "returns": "ProcessResult",
@@ -6047,7 +6047,7 @@
       },
       {
        "name": "timeout",
-       "type": "int",
+       "type": "double",
        "default": "30"
       }
      ],
@@ -6062,7 +6062,7 @@
      "params": [
       {
        "name": "timeout",
-       "type": "int",
+       "type": "double",
        "default": null
       }
      ],
@@ -10314,7 +10314,7 @@
       },
       {
        "name": "timeout",
-       "type": "int",
+       "type": "double",
        "default": "30"
       },
       {
@@ -10324,7 +10324,7 @@
       },
       {
        "name": "pingInterval",
-       "type": "int",
+       "type": "double",
        "default": "30"
       },
       {
