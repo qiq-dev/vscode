@@ -118,8 +118,9 @@ int y = 2 /* inline */ + 3;
 string raw = \`^\\d+ "q" // no
   /* no */ \`;
 int z = 4;
-RegexMatch rm = preg_match(\`/^(?<year>\\d{4})-[a-z]+?\\.$/i\`, subject, 7);
-string t = preg_replace(\`#a|(?:b)\\1(?=c)#\`, "x", s) + preg_test("/q+/", s);
+RegexMatch rm = preg_match(subject, \`/^(?<year>\\d{4})-[a-z]+?\\.$/i\`, 7);
+string t = preg_replace(s, \`#a|(?:b)\\1(?=c)#\`, "x") + preg_test(s, "/q+/");
+bool w = preg_test(trim(s), \`~\\w+~\`);
 string u = \`/(\\w)+/\`;
 string g = f"Hi {user->name}: {total:.2f} {{x}} {A::b} {len({"k" => 1})}!";
 string h = f"{n == 1 ? "" : "s"} {ok ? price : 0.0:.1f}";
@@ -171,7 +172,7 @@ class Lazy { public late ?(int[]) xs; public ?User owner = null; }
     ["\\.$", 1, "constant.character.escape.backslash.regexp.qiq"],
     ["$/i", 1, "keyword.control.anchor.regexp.qiq"],
     ["/i`", 1, "punctuation.definition.delimiter.regexp.qiq"],
-    ["i`, subject", 1, "keyword.other.flag.regexp.qiq"],
+    ["i`, 7", 1, "keyword.other.flag.regexp.qiq"],
     ["7);", 1, "constant.numeric.integer.qiq"],
     ["preg_replace", 1, "entity.name.function.call.qiq"],
     ["#a|", 1, "punctuation.definition.delimiter.regexp.qiq"],
@@ -180,8 +181,11 @@ class Lazy { public late ?(int[]) xs; public ?User owner = null; }
     ["\\1(", 1, "keyword.other.back-reference.regexp.qiq"],
     ["(?=c", 1, "punctuation.definition.group.assertion.regexp.qiq"],
     ["\"x\"", 1, "punctuation.definition.string.begin.qiq"],
-    ["x\", s)", 1, "string.quoted.double.qiq"],
+    ["x\")", 1, "string.quoted.double.qiq"],
     ["q+/", 1, "string.quoted.double.qiq"],
+    ["trim(s)", 1, "entity.name.function.call.qiq"],
+    ["~\\w+~", 1, "punctuation.definition.delimiter.regexp.qiq"],
+    ["\\w+~", 1, "constant.other.character-class.escape.backslash.regexp.qiq"],
     ["/(\\w)+/", 1, "string.quoted.other.raw.qiq"],
     ["f\"Hi", 1, "storage.type.string.qiq"],
     ["Hi {", 1, "string.quoted.double.interpolated.qiq"],

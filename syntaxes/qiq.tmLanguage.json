@@ -56,8 +56,8 @@
       ]
     },
     "regex-call": {
-      "comment": "A std/regex call whose pattern is a raw string: the pattern gets regex highlighting, and the rest of the call is ordinary code.",
-      "begin": "\\b(preg_(?:match_all|match|test|replace_callback|replace|split))\\s*(\\()\\s*(?=`)",
+      "comment": "A std/regex call, preg_*(subject, pattern, ...): when the pattern, the second argument, is a raw string, it gets regex highlighting. The subject is ordinary code, with its parentheses balanced so a call in it doesn't end the rule; the rule ends after the pattern, or at the call's closing parenthesis, and the rest of the call is ordinary code.",
+      "begin": "\\b(preg_(?:match_all|match|test|replace_callback|replace|split))\\s*(\\()",
       "beginCaptures": {
         "1": {
           "name": "entity.name.function.call.qiq"
@@ -66,10 +66,43 @@
           "name": "punctuation.qiq"
         }
       },
-      "end": "(?<=`)",
+      "end": "(?<=`)|(?=\\))",
       "patterns": [
         {
-          "include": "#regex"
+          "begin": "(,)\\s*(?=`)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.qiq"
+            }
+          },
+          "end": "(?<=`)",
+          "patterns": [
+            {
+              "include": "#regex"
+            }
+          ]
+        },
+        {
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.qiq"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.qiq"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#code"
+            }
+          ]
+        },
+        {
+          "include": "#code"
         }
       ]
     },

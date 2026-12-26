@@ -329,7 +329,7 @@ test("enums: cases and built-in methods after ::, name and value after ->", asyn
 
 test("untyped callback parameters take their types from where they're passed", async () => {
   // A standard library function, imported.
-  const regex = await complete(MAIN, 'import preg_replace_callback from "std/regex";\nstring s = preg_replace_callback(`/x/`, fn(m) => m->|, "x");', ">");
+  const regex = await complete(MAIN, 'import preg_replace_callback from "std/regex";\nstring s = preg_replace_callback("x", `/x/`, fn(m) => m->|);', ">");
   assert.ok(labels(regex).includes("group") && labels(regex).includes("text"), labels(regex).join());
   // A method's callback with two parameters.
   const router = await complete(MAIN, 'import Router from "std/net/http/server";\nRouter r = new Router();\nr->handle("GET /", fn(request, w) => w->|);', ">");

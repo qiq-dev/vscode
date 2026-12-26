@@ -192,6 +192,12 @@
    "name": "str_replace",
    "params": [
     {
+     "name": "subject",
+     "type": "string",
+     "default": null,
+     "doc": "The string to search and replace in."
+    },
+    {
      "name": "search",
      "type": "string",
      "default": null,
@@ -202,17 +208,11 @@
      "type": "string",
      "default": null,
      "doc": "The replacement for each occurrence of `search`."
-    },
-    {
-     "name": "subject",
-     "type": "string",
-     "default": null,
-     "doc": "The string to search and replace in."
     }
    ],
    "returns": "string",
    "summary": "Replace all occurrences of a substring",
-   "doc": "Returns `subject` with every occurrence of `search` replaced by `replace`, scanning from left to right. The argument order is PHP's: what to find, what to put, where.",
+   "doc": "Returns `subject` with every occurrence of `search` replaced by `replace`, scanning from left to right.",
    "module": null,
    "category": "Strings"
   },
@@ -366,16 +366,16 @@
    "name": "explode",
    "params": [
     {
-     "name": "separator",
-     "type": "string",
-     "default": null,
-     "doc": "The string to split at. It must not be empty."
-    },
-    {
      "name": "text",
      "type": "string",
      "default": null,
      "doc": "The string to split."
+    },
+    {
+     "name": "separator",
+     "type": "string",
+     "default": null,
+     "doc": "The string to split at. It must not be empty."
     },
     {
      "name": "limit",
@@ -394,16 +394,16 @@
    "name": "implode",
    "params": [
     {
-     "name": "separator",
-     "type": "string",
-     "default": null,
-     "doc": "The string to put between elements."
-    },
-    {
      "name": "pieces",
      "type": "string[]",
      "default": null,
      "doc": "The strings to join."
+    },
+    {
+     "name": "separator",
+     "type": "string",
+     "default": null,
+     "doc": "The string to put between elements."
     }
    ],
    "returns": "string",
@@ -630,16 +630,16 @@
    "name": "preg_match",
    "params": [
     {
-     "name": "pattern",
-     "type": "string",
-     "default": null,
-     "doc": "The pattern, between delimiters: ``/\\d+/``."
-    },
-    {
      "name": "subject",
      "type": "string",
      "default": null,
      "doc": "The text to search."
+    },
+    {
+     "name": "pattern",
+     "type": "string",
+     "default": null,
+     "doc": "The pattern, between delimiters: ``/\\d+/``."
     },
     {
      "name": "offset",
@@ -650,7 +650,7 @@
    ],
    "returns": "?RegexMatch",
    "summary": "Find the first match of a pattern",
-   "doc": "Searches `subject` for `pattern` and returns the first match as a RegexMatch, with its text, position, and groups. Like PHP's `preg_match($pattern, $subject, $matches)`, but the match is returned rather than written into `$matches`.",
+   "doc": "Searches `subject` for `pattern` and returns the first match as a RegexMatch, with its text, position, and groups. Like PHP's `preg_match($pattern, $subject, $matches)`, but the subject comes first and the match is returned rather than written into `$matches`.",
    "module": "std/regex",
    "category": "Regular expressions"
   },
@@ -658,16 +658,16 @@
    "name": "preg_match_all",
    "params": [
     {
-     "name": "pattern",
-     "type": "string",
-     "default": null,
-     "doc": "The pattern."
-    },
-    {
      "name": "subject",
      "type": "string",
      "default": null,
      "doc": "The text to search."
+    },
+    {
+     "name": "pattern",
+     "type": "string",
+     "default": null,
+     "doc": "The pattern."
     },
     {
      "name": "offset",
@@ -686,16 +686,16 @@
    "name": "preg_test",
    "params": [
     {
-     "name": "pattern",
-     "type": "string",
-     "default": null,
-     "doc": "The pattern."
-    },
-    {
      "name": "subject",
      "type": "string",
      "default": null,
      "doc": "The text to search."
+    },
+    {
+     "name": "pattern",
+     "type": "string",
+     "default": null,
+     "doc": "The pattern."
     }
    ],
    "returns": "bool",
@@ -708,6 +708,12 @@
    "name": "preg_replace",
    "params": [
     {
+     "name": "subject",
+     "type": "string",
+     "default": null,
+     "doc": "The text to change."
+    },
+    {
      "name": "pattern",
      "type": "string",
      "default": null,
@@ -718,12 +724,6 @@
      "type": "string",
      "default": null,
      "doc": "The text for each match, in which `$1` stands for the first group."
-    },
-    {
-     "name": "subject",
-     "type": "string",
-     "default": null,
-     "doc": "The text to change."
     },
     {
      "name": "limit",
@@ -742,6 +742,12 @@
    "name": "preg_replace_callback",
    "params": [
     {
+     "name": "subject",
+     "type": "string",
+     "default": null,
+     "doc": "The text to change."
+    },
+    {
      "name": "pattern",
      "type": "string",
      "default": null,
@@ -752,12 +758,6 @@
      "type": "function(RegexMatch): string",
      "default": null,
      "doc": "Called with each match; returns its replacement."
-    },
-    {
-     "name": "subject",
-     "type": "string",
-     "default": null,
-     "doc": "The text to change."
     },
     {
      "name": "limit",
@@ -776,16 +776,16 @@
    "name": "preg_split",
    "params": [
     {
-     "name": "pattern",
-     "type": "string",
-     "default": null,
-     "doc": "The pattern that separates the pieces."
-    },
-    {
      "name": "subject",
      "type": "string",
      "default": null,
      "doc": "The text to split."
+    },
+    {
+     "name": "pattern",
+     "type": "string",
+     "default": null,
+     "doc": "The pattern that separates the pieces."
     },
     {
      "name": "limit",
@@ -1578,21 +1578,21 @@
    "name": "in_array",
    "params": [
     {
-     "name": "value",
-     "type": "T",
-     "default": null,
-     "doc": "The value to look for, of the array's element type."
-    },
-    {
      "name": "array",
      "type": "T[]",
      "default": null,
      "doc": "The array."
+    },
+    {
+     "name": "value",
+     "type": "T",
+     "default": null,
+     "doc": "The value to look for, of the array's element type."
     }
    ],
    "returns": "bool",
    "summary": "Check whether an array has a value",
-   "doc": "Returns whether any element equals `value`, as `==` compares them: numbers and strings by value, arrays and maps by their contents, and objects by identity. A value of another type is a compile error, so `in_array(\"1\", [1, 2])` can't quietly match, as PHP's non-strict mode would.",
+   "doc": "Returns whether any element equals `value`, as `==` compares them: numbers and strings by value, arrays and maps by their contents, and objects by identity. A value of another type is a compile error, so `in_array([1, 2], \"1\")` can't quietly match, as PHP's non-strict mode would.",
    "module": null,
    "category": "Arrays"
   },
@@ -1600,16 +1600,16 @@
    "name": "array_search",
    "params": [
     {
-     "name": "value",
-     "type": "T",
-     "default": null,
-     "doc": "The value to look for, of the array's element type."
-    },
-    {
      "name": "array",
      "type": "T[]",
      "default": null,
      "doc": "The array."
+    },
+    {
+     "name": "value",
+     "type": "T",
+     "default": null,
+     "doc": "The value to look for, of the array's element type."
     }
    ],
    "returns": "int",
@@ -1858,16 +1858,16 @@
    "name": "map_key_exists",
    "params": [
     {
-     "name": "key",
-     "type": "K",
-     "default": null,
-     "doc": "The key to look for, of the map's key type."
-    },
-    {
      "name": "map",
      "type": "map[K, V]",
      "default": null,
      "doc": "The map."
+    },
+    {
+     "name": "key",
+     "type": "K",
+     "default": null,
+     "doc": "The key to look for, of the map's key type."
     }
    ],
    "returns": "bool",
@@ -1912,16 +1912,16 @@
    "name": "in_map",
    "params": [
     {
-     "name": "value",
-     "type": "V",
-     "default": null,
-     "doc": "The value to look for, of the map's value type."
-    },
-    {
      "name": "map",
      "type": "map[K, V]",
      "default": null,
      "doc": "The map."
+    },
+    {
+     "name": "value",
+     "type": "V",
+     "default": null,
+     "doc": "The value to look for, of the map's value type."
     }
    ],
    "returns": "bool",
@@ -3648,7 +3648,7 @@
    ],
    "returns": "string",
    "summary": "Compute a string's MD5 digest",
-   "doc": "Returns the MD5 digest of `text` as 32 lowercase hex digits, like PHP's `md5`. The same as `hash(\"md5\", text)`.",
+   "doc": "Returns the MD5 digest of `text` as 32 lowercase hex digits, like PHP's `md5`. The same as `hash(text, \"md5\")`.",
    "module": "std/crypto",
    "category": "Hashing and encryption"
   },
@@ -3664,7 +3664,7 @@
    ],
    "returns": "string",
    "summary": "Compute a string's SHA-1 digest",
-   "doc": "Returns the SHA-1 digest of `text` as 40 lowercase hex digits, like PHP's `sha1`. The same as `hash(\"sha1\", text)`.",
+   "doc": "Returns the SHA-1 digest of `text` as 40 lowercase hex digits, like PHP's `sha1`. The same as `hash(text, \"sha1\")`.",
    "module": "std/crypto",
    "category": "Hashing and encryption"
   },
@@ -3672,16 +3672,16 @@
    "name": "hash",
    "params": [
     {
-     "name": "algorithm",
-     "type": "string",
-     "default": null,
-     "doc": "The algorithm: `\"md5\"`, `\"sha1\"`, `\"sha224\"`, `\"sha256\"`, `\"sha384\"`, or `\"sha512\"`, in any case."
-    },
-    {
      "name": "text",
      "type": "string",
      "default": null,
      "doc": "The text to hash, as its UTF-8 bytes."
+    },
+    {
+     "name": "algorithm",
+     "type": "string",
+     "default": null,
+     "doc": "The algorithm: `\"md5\"`, `\"sha1\"`, `\"sha224\"`, `\"sha256\"`, `\"sha384\"`, or `\"sha512\"`, in any case."
     }
    ],
    "returns": "string",
@@ -3694,12 +3694,6 @@
    "name": "hash_hmac",
    "params": [
     {
-     "name": "algorithm",
-     "type": "string",
-     "default": null,
-     "doc": "The algorithm: `\"md5\"`, `\"sha1\"`, `\"sha224\"`, `\"sha256\"`, `\"sha384\"`, or `\"sha512\"`, in any case."
-    },
-    {
      "name": "text",
      "type": "string",
      "default": null,
@@ -3710,11 +3704,17 @@
      "type": "string",
      "default": null,
      "doc": "The secret key."
+    },
+    {
+     "name": "algorithm",
+     "type": "string",
+     "default": null,
+     "doc": "The algorithm: `\"md5\"`, `\"sha1\"`, `\"sha224\"`, `\"sha256\"`, `\"sha384\"`, or `\"sha512\"`, in any case."
     }
    ],
    "returns": "string",
    "summary": "Compute an HMAC",
-   "doc": "Returns the HMAC of `text` with `key` as lowercase hex, like PHP's `hash_hmac`, with the arguments in the same order. An HMAC shows that a message came from someone who knows the key and wasn't changed on the way, which is how webhooks and many APIs sign requests.",
+   "doc": "Returns the HMAC of `text` with `key` as lowercase hex, like PHP's `hash_hmac`. An HMAC shows that a message came from someone who knows the key and wasn't changed on the way, which is how webhooks and many APIs sign requests.",
    "module": "std/crypto",
    "category": "Hashing and encryption"
   },
@@ -3722,16 +3722,16 @@
    "name": "hash_bytes",
    "params": [
     {
-     "name": "algorithm",
-     "type": "string",
-     "default": null,
-     "doc": "The algorithm: `\"md5\"`, `\"sha1\"`, `\"sha224\"`, `\"sha256\"`, `\"sha384\"`, or `\"sha512\"`, in any case."
-    },
-    {
      "name": "data",
      "type": "byte[]",
      "default": null,
      "doc": "The bytes to hash."
+    },
+    {
+     "name": "algorithm",
+     "type": "string",
+     "default": null,
+     "doc": "The algorithm: `\"md5\"`, `\"sha1\"`, `\"sha224\"`, `\"sha256\"`, `\"sha384\"`, or `\"sha512\"`, in any case."
     }
    ],
    "returns": "byte[]",
