@@ -1122,6 +1122,72 @@
    "module": "std/math",
    "category": "Math"
   },
+  "add_exact": {
+   "name": "add_exact",
+   "params": [
+    {
+     "name": "a",
+     "type": "int",
+     "default": null,
+     "doc": "The first value."
+    },
+    {
+     "name": "b",
+     "type": "int",
+     "default": null,
+     "doc": "The second value."
+    }
+   ],
+   "returns": "int",
+   "summary": "Add ints, throwing on overflow",
+   "doc": "Returns `a + b`, the same as the `+` operator, but throws instead of wrapping around when the result doesn't fit in an int. Use it where a wrong sum must not go unnoticed, such as money in cents, sizes, and numbers from outside the program.",
+   "module": "std/math",
+   "category": "Math"
+  },
+  "sub_exact": {
+   "name": "sub_exact",
+   "params": [
+    {
+     "name": "a",
+     "type": "int",
+     "default": null,
+     "doc": "The first value."
+    },
+    {
+     "name": "b",
+     "type": "int",
+     "default": null,
+     "doc": "The second value."
+    }
+   ],
+   "returns": "int",
+   "summary": "Subtract ints, throwing on overflow",
+   "doc": "Returns `a - b`, the same as the `-` operator, but throws instead of wrapping around when the result doesn't fit in an int. Use it where a wrong difference must not go unnoticed, such as money in cents, sizes, and numbers from outside the program.",
+   "module": "std/math",
+   "category": "Math"
+  },
+  "mul_exact": {
+   "name": "mul_exact",
+   "params": [
+    {
+     "name": "a",
+     "type": "int",
+     "default": null,
+     "doc": "The first value."
+    },
+    {
+     "name": "b",
+     "type": "int",
+     "default": null,
+     "doc": "The second value."
+    }
+   ],
+   "returns": "int",
+   "summary": "Multiply ints, throwing on overflow",
+   "doc": "Returns `a * b`, the same as the `*` operator, but throws instead of wrapping around when the result doesn't fit in an int. Use it where a wrong product must not go unnoticed, such as money in cents, sizes, and numbers from outside the program.",
+   "module": "std/math",
+   "category": "Math"
+  },
   "sin": {
    "name": "sin",
    "params": [
