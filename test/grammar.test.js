@@ -129,6 +129,7 @@ string head = text[lo:hi] + text[:cut] + text[ok ? 1 : 0:end];
 if (finished) return;
 else while (busy) busy--;
 foreach (items as item) total += ord(item) + str_split(item)[0][1:];
+for (int k = 0; k < 2; k++) total--;
 bool digit = ctype_digit(item[0]);
 class Lazy { public late ?(int[]) xs; public ?User owner = null; }
 ?string maybe = ok ?(1) : null;
@@ -184,6 +185,7 @@ class Lazy { public late ?(int[]) xs; public ?User owner = null; }
     ["x\")", 1, "string.quoted.double.qiq"],
     ["q+/", 1, "string.quoted.double.qiq"],
     ["trim(s)", 1, "entity.name.function.call.qiq"],
+    ["for (int k", 1, "keyword.control.qiq"],
     ["~\\w+~", 1, "punctuation.definition.delimiter.regexp.qiq"],
     ["\\w+~", 1, "constant.other.character-class.escape.backslash.regexp.qiq"],
     ["/(\\w)+/", 1, "string.quoted.other.raw.qiq"],
