@@ -8748,7 +8748,7 @@
        "default": "\"\""
       }
      ],
-     "returns": "void",
+     "returns": "never",
      "doc": "Fails the test with `message`."
     },
     {
@@ -8768,7 +8768,7 @@
        "default": "\"\""
       }
      ],
-     "returns": "void",
+     "returns": "never",
      "doc": "Stops the test, which counts as skipped rather than failed."
     },
     {
