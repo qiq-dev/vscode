@@ -228,6 +228,13 @@ test("enums whose cases carry values", () => {
   assert.deepStrictEqual(option.properties.map((p) => [p.name, !!p.enumCase]), [["None", true]]);
 });
 
+test("structs", () => {
+  const doc = analysis.parseDocument("struct Point {\n    function __construct(public double x, public double y) {}\n    function length(): double { return this->x; }\n}");
+  const [point] = doc.classes;
+  assert.deepStrictEqual([point.name, point.kind, point.final], ["Point", "struct", true]);
+  assert.deepStrictEqual(point.methods.map((m) => [m.name, m.returns]), [["__construct", "void"], ["length", "double"]]);
+});
+
 test("variadic parameters", () => {
   assert.deepStrictEqual(analysis.parseParameter("string ...parts"), { type: "string[]", name: "parts", default: null, variadic: true });
   assert.deepStrictEqual(analysis.parseParameter("map[string, int]... counts"), { type: "map[string, int][]", name: "counts", default: null, variadic: true });

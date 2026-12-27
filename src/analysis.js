@@ -15,7 +15,7 @@ const NAMED = `${IDENT}(?:\\s*<${ANGLED}>)?`;
 const PRIMITIVES = ["int", "double", "bool", "byte", "string", "char", "void"];
 const KEYWORDS = [
   "if", "else", "foreach", "while", "switch", "case", "default", "break", "continue", "return",
-  "try", "catch", "finally", "throw", "as", "new", "function", "fn", "class", "interface", "enum", "extends",
+  "try", "catch", "finally", "throw", "as", "new", "function", "fn", "class", "interface", "enum", "struct", "extends",
   "implements", "abstract", "final", "static", "public", "private", "protected", "import", "from",
   "true", "false", "null", "this", "self", "parent", "print", "println", "map", "instanceof", "const", "readonly", "late",
 ];
@@ -475,7 +475,7 @@ function parseDocument(text) {
 
   const classes = [];
   const classPattern = new RegExp(
-    `\\b((?:(?:abstract|final|private)\\s+)*)(class|interface|enum)\\s+(${IDENT})(?:\\s*<(${ANGLED})>)?(?:\\s*:\\s*(int|string))?(?:\\s+extends\\s+(${NAMED}(?:\\s*,\\s*${NAMED})*))?(?:\\s+implements\\s+(${NAMED}(?:\\s*,\\s*${NAMED})*))?\\s*\\{`,
+    `\\b((?:(?:abstract|final|private)\\s+)*)(class|interface|enum|struct)\\s+(${IDENT})(?:\\s*<(${ANGLED})>)?(?:\\s*:\\s*(int|string))?(?:\\s+extends\\s+(${NAMED}(?:\\s*,\\s*${NAMED})*))?(?:\\s+implements\\s+(${NAMED}(?:\\s*,\\s*${NAMED})*))?\\s*\\{`,
     "g"
   );
   while ((match = classPattern.exec(masked))) {
@@ -489,8 +489,9 @@ function parseDocument(text) {
       name: match[3],
       kind: match[2],
       abstract: /\babstract\b/.test(match[1]),
-      // An enum is a final class whose values are its cases.
-      final: /\bfinal\b/.test(match[1]) || match[2] === "enum",
+      // An enum is a final class whose values are its cases; a struct
+      // can't be extended either.
+      final: /\bfinal\b/.test(match[1]) || match[2] === "enum" || match[2] === "struct",
       private: /\bprivate\b/.test(match[1]),
       extends: isInterface ? null : parents[0] || null,
       interfaces: isInterface ? parents : list(match[7]),

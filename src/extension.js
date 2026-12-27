@@ -96,7 +96,7 @@ function functionDocs(fn) {
 
 function classDocs(cls) {
   const markdown = new vscode.MarkdownString();
-  const keyword = cls.kind === "interface" ? "interface" : cls.kind === "enum" ? "enum" : `${cls.abstract ? "abstract " : ""}${cls.final ? "final " : ""}class`;
+  const keyword = cls.kind === "interface" || cls.kind === "enum" || cls.kind === "struct" ? cls.kind : `${cls.abstract ? "abstract " : ""}${cls.final ? "final " : ""}class`;
   // `enum Status: string`
   const backing = cls.kind === "enum" && cls.backing ? `: ${cls.backing}` : "";
   const parents = (cls.extends ? ` extends ${cls.extends}` : "") + (cls.interfaces && cls.interfaces.length && cls.kind !== "interface" ? ` implements ${cls.interfaces.join(", ")}` : "");
@@ -188,7 +188,7 @@ function functionItem(fn, sortGroup, extra = {}) {
 function classItem(cls, sortGroup, options = {}) {
   const item = new vscode.CompletionItem(
     { label: options.alias || cls.name, description: options.description || (cls.module ? cls.module : cls.kind === "interface" ? "interface" : "") },
-    cls.kind === "interface" ? Kind.Interface : cls.kind === "enum" ? Kind.Enum : Kind.Class
+    cls.kind === "interface" ? Kind.Interface : cls.kind === "enum" ? Kind.Enum : cls.kind === "struct" ? Kind.Struct ?? Kind.Class : Kind.Class
   );
   item.documentation = classDocs(cls);
   item.sortText = sortGroup + (options.alias || cls.name);
@@ -738,7 +738,7 @@ const symbolProvider = {
       symbols.push(new vscode.DocumentSymbol(fn.name, `(${fn.params.map(parameterText).join(", ")}): ${fn.returns}`, vscode.SymbolKind.Function, range(fn.start, end), range(fn.nameOffset, fn.nameOffset + fn.name.length)));
     }
     for (const cls of doc.classes) {
-      const symbol = new vscode.DocumentSymbol(cls.name, cls.extends ? `extends ${cls.extends}` : "", cls.kind === "interface" ? vscode.SymbolKind.Interface : vscode.SymbolKind.Class, range(cls.start, cls.bodyEnd + 1), range(cls.nameOffset, cls.nameOffset + cls.name.length));
+      const symbol = new vscode.DocumentSymbol(cls.name, cls.extends ? `extends ${cls.extends}` : "", cls.kind === "interface" ? vscode.SymbolKind.Interface : cls.kind === "struct" ? vscode.SymbolKind.Struct ?? vscode.SymbolKind.Class : vscode.SymbolKind.Class, range(cls.start, cls.bodyEnd + 1), range(cls.nameOffset, cls.nameOffset + cls.name.length));
       for (const property of cls.properties) {
         const at = document.getText().indexOf(property.name, property.offset);
         symbol.children.push(new vscode.DocumentSymbol(property.name, property.type, vscode.SymbolKind.Field, range(property.offset, at + property.name.length), range(at, at + property.name.length)));
