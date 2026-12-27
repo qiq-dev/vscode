@@ -1593,12 +1593,12 @@
      "name": "array",
      "type": "T[]",
      "default": null,
-     "doc": "An array of ints, doubles, strings, chars, bytes, or bools."
+     "doc": "An array of ints, doubles, strings, chars, bytes, bools, or structs."
     }
    ],
    "returns": "T[]",
    "summary": "Sort an array",
-   "doc": "Returns a new array with the elements in ascending order: numbers by value, strings and chars by their characters' Unicode code points (as PHP compares them, so `\"Z\"` comes before `\"a\"`, and accented letters after both), and `false` before `true`. In an array of nullable scalars such as `?int[]`, nulls come first. Unlike PHP's `sort`, the array itself isn't changed. To sort anything else, or in another order, use usort.",
+   "doc": "Returns a new array with the elements in ascending order: numbers by value, strings and chars by their characters' Unicode code points (as PHP compares them, so `\"Z\"` comes before `\"a\"`, and accented letters after both), and `false` before `true`. In an array of nullable scalars such as `?int[]`, nulls come first. Structs are ordered by their fields, first to last: by the first field, then by the second where the first is the same, and so on, as tuples compare in Rust, with null before any value; each field must be one of these types, or a struct of them. Unlike PHP's `sort`, the array itself isn't changed. To sort anything else, or in another order, use usort.",
    "module": null,
    "category": "Arrays"
   },
@@ -1609,7 +1609,7 @@
      "name": "array",
      "type": "T[]",
      "default": null,
-     "doc": "An array of ints, doubles, strings, chars, bytes, or bools."
+     "doc": "An array of ints, doubles, strings, chars, bytes, bools, or structs."
     }
    ],
    "returns": "T[]",
