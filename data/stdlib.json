@@ -4423,7 +4423,7 @@
    ],
    "returns": "string",
    "summary": "Convert a value to a string",
-   "doc": "Converts `value` to text: ints and bytes in decimal, doubles formatted like `print` (`%g`), booleans as `true` or `false`, and a `char` as a one-character string. A tuple or a struct is written as `print` writes it inside an array, with strings quoted and doubles in full: `(1, \"a\")`, `Point(1.5, 2.0)`.",
+   "doc": "Converts `value` to text: ints and bytes in decimal, doubles formatted like `print` (`%g`), booleans as `true` or `false`, and a `char` as a one-character string. A tuple or a struct is written as `print` writes it inside an array, with strings quoted and doubles in full: `(1, \"a\")`, `Point(1.5, 2.0)`; a struct that declares `__toString`, as its text.",
    "module": null,
    "category": "Conversions"
   },
