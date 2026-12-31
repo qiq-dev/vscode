@@ -16,6 +16,7 @@
   "std/collections",
   "std/async",
   "std/compress",
+  "std/bytes",
   "std/net/websocket"
  ],
  "functions": {
@@ -3570,6 +3571,222 @@
    "module": "std/net/websocket",
    "category": "WebSockets"
   },
+  "copy_bytes": {
+   "name": "copy_bytes",
+   "params": [
+    {
+     "name": "from",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The array to copy from."
+    },
+    {
+     "name": "start",
+     "type": "int",
+     "default": null,
+     "doc": "The position in `from` of the first byte to copy."
+    },
+    {
+     "name": "to",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The array to copy into, which is changed. It can be the same one."
+    },
+    {
+     "name": "at",
+     "type": "int",
+     "default": null,
+     "doc": "The position in `to` that the first byte goes to."
+    },
+    {
+     "name": "length",
+     "type": "int",
+     "default": null,
+     "doc": "How many bytes to copy."
+    }
+   ],
+   "returns": "void",
+   "summary": "Copy bytes from one array, or part of it, into another",
+   "doc": "Copies `length` bytes of `from` over those of `to`, which keeps its length. The two may be the same array, and the places may overlap: `to` gets what the bytes were before.",
+   "module": "std/bytes",
+   "category": "Bytes"
+  },
+  "repeat_bytes": {
+   "name": "repeat_bytes",
+   "params": [
+    {
+     "name": "bytes",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The array, which is changed."
+    },
+    {
+     "name": "at",
+     "type": "int",
+     "default": null,
+     "doc": "The position of the first byte to fill."
+    },
+    {
+     "name": "distance",
+     "type": "int",
+     "default": null,
+     "doc": "How many bytes, just before `at`, to repeat."
+    },
+    {
+     "name": "length",
+     "type": "int",
+     "default": null,
+     "doc": "How many bytes to fill."
+    }
+   ],
+   "returns": "void",
+   "summary": "Repeat the bytes before a position",
+   "doc": "Fills `length` bytes from `at` on by repeating the `distance` bytes just before them, as many times as it takes. That's how compressed formats of the LZ77 family, such as LZ4 and Snappy, store text that comes again.",
+   "module": "std/bytes",
+   "category": "Bytes"
+  },
+  "bytes_to_ints": {
+   "name": "bytes_to_ints",
+   "params": [
+    {
+     "name": "bytes",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The bytes."
+    },
+    {
+     "name": "at",
+     "type": "int",
+     "default": null,
+     "doc": "The position of the first byte."
+    },
+    {
+     "name": "count",
+     "type": "int",
+     "default": null,
+     "doc": "How many numbers to read."
+    },
+    {
+     "name": "width",
+     "type": "int",
+     "default": "8",
+     "doc": "The bytes each number takes: 1, 2, 4, or 8."
+    },
+    {
+     "name": "signed",
+     "type": "bool",
+     "default": "true",
+     "doc": "Whether numbers narrower than 8 bytes can be negative. With `false`, one byte is 0 to 255 rather than -128 to 127."
+    },
+    {
+     "name": "bigEndian",
+     "type": "bool",
+     "default": "false",
+     "doc": "Whether each number's highest byte comes first, as in most network protocols, PNG images, and Java's files. Otherwise the lowest does."
+    }
+   ],
+   "returns": "int[]",
+   "summary": "Read integers from bytes",
+   "doc": "Returns the `count` integers stored one after another in `bytes`, from `at` on.",
+   "module": "std/bytes",
+   "category": "Bytes"
+  },
+  "bytes_to_doubles": {
+   "name": "bytes_to_doubles",
+   "params": [
+    {
+     "name": "bytes",
+     "type": "byte[]",
+     "default": null,
+     "doc": "The bytes."
+    },
+    {
+     "name": "at",
+     "type": "int",
+     "default": null,
+     "doc": "The position of the first byte."
+    },
+    {
+     "name": "count",
+     "type": "int",
+     "default": null,
+     "doc": "How many numbers to read."
+    },
+    {
+     "name": "width",
+     "type": "int",
+     "default": "8",
+     "doc": "The bytes each number takes: 8, or 4 for floats."
+    },
+    {
+     "name": "bigEndian",
+     "type": "bool",
+     "default": "false",
+     "doc": "Whether each number's highest byte comes first, as in most network protocols, PNG images, and Java's files. Otherwise the lowest does."
+    }
+   ],
+   "returns": "double[]",
+   "summary": "Read doubles or floats from bytes",
+   "doc": "Returns the `count` IEEE 754 numbers stored one after another in `bytes`, from `at` on.",
+   "module": "std/bytes",
+   "category": "Bytes"
+  },
+  "ints_to_bytes": {
+   "name": "ints_to_bytes",
+   "params": [
+    {
+     "name": "values",
+     "type": "int[]",
+     "default": null,
+     "doc": "The numbers."
+    },
+    {
+     "name": "width",
+     "type": "int",
+     "default": "8",
+     "doc": "The bytes each number takes: 1, 2, 4, or 8."
+    },
+    {
+     "name": "bigEndian",
+     "type": "bool",
+     "default": "false",
+     "doc": "Whether each number's highest byte comes first, as in most network protocols, PNG images, and Java's files. Otherwise the lowest does."
+    }
+   ],
+   "returns": "byte[]",
+   "summary": "Write integers as bytes",
+   "doc": "Returns `values` as bytes, one number after another.",
+   "module": "std/bytes",
+   "category": "Bytes"
+  },
+  "doubles_to_bytes": {
+   "name": "doubles_to_bytes",
+   "params": [
+    {
+     "name": "values",
+     "type": "double[]",
+     "default": null,
+     "doc": "The numbers."
+    },
+    {
+     "name": "width",
+     "type": "int",
+     "default": "8",
+     "doc": "The bytes each number takes: 8, or 4 for floats."
+    },
+    {
+     "name": "bigEndian",
+     "type": "bool",
+     "default": "false",
+     "doc": "Whether each number's highest byte comes first, as in most network protocols, PNG images, and Java's files. Otherwise the lowest does."
+    }
+   ],
+   "returns": "byte[]",
+   "summary": "Write doubles or floats as bytes",
+   "doc": "Returns `values` as IEEE 754 numbers, one after another. With a `width` of 4 they're rounded to floats, and ones too large for a float become infinite.",
+   "module": "std/bytes",
+   "category": "Bytes"
+  },
   "gzencode": {
    "name": "gzencode",
    "params": [
@@ -4322,7 +4539,7 @@
    ],
    "returns": "Task<T>",
    "summary": "Run a function in another process, on another core",
-   "doc": "Runs `body` in a worker process, on another processor core, and returns the Task, whose `await()` gives its result. The worker starts as a copy of the program at this moment, so `body` sees the values it captures as they are now, and what it changes stays in the worker. The result is copied back as JSON: any type json_encode writes (objects bring their public properties). See Using several processor cores.",
+   "doc": "Runs `body` in a worker process, on another processor core, and returns the Task, whose `await()` gives its result. The worker starts as a copy of the program at this moment, so `body` sees the values it captures as they are now, and what it changes stays in the worker. The result is copied back by JSON's rules: any type json_encode writes (objects bring their public properties), and also `INF` and `NAN`. Arrays of numbers, bools, and strings are copied as they are in memory, so even millions of values take milliseconds. See Using several processor cores.",
    "module": "std/async",
    "category": "Tasks"
   },
