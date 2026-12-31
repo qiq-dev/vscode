@@ -10553,6 +10553,98 @@
     }
    ]
   },
+  "GzipReader": {
+   "name": "GzipReader",
+   "kind": "class",
+   "extends": null,
+   "typeParams": [],
+   "typeBounds": {},
+   "interfaces": [
+    "Iterator<string>"
+   ],
+   "final": true,
+   "abstract": false,
+   "module": "std/compress",
+   "doc": "Reads a gzip file a piece at a time, so a file of any size takes little memory. It reads as a File from std/file does, but gives the data the file holds. It's an Iterator<string> of the data's lines:  foreach (GzipReader::open(\"access.log.gz\") as line) { ... }  A file made of several gzip members one after another, as `cat a.gz b.gz` makes, reads as all of them. A file that isn't gzip, is corrupt, or is cut short throws IOException once the data before that has been read.",
+   "properties": [],
+   "methods": [
+    {
+     "name": "open",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": true,
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "GzipReader",
+     "doc": "Opens the file at `path`. Whether it holds gzip data is only known when it's read."
+    },
+    {
+     "name": "readLine",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "?string",
+     "doc": "The next line without its line ending (\"\\n\" or \"\\r\\n\"), or null at the end of the data. Throws InvalidUtf8Exception if the line isn't UTF-8."
+    },
+    {
+     "name": "read",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "length",
+       "type": "int",
+       "default": null
+      }
+     ],
+     "returns": "byte[]",
+     "doc": "Up to `length` bytes of data; fewer only at its end, or before a part that can't be read, and an empty array after its end."
+    },
+    {
+     "name": "hasNext",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "bool",
+     "doc": "Whether there's another line to read: !eof()."
+    },
+    {
+     "name": "next",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "string",
+     "doc": "The next line, as readLine() reads it (\"\" if there's none after all)."
+    },
+    {
+     "name": "eof",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "bool",
+     "doc": "Whether all the data has been read."
+    },
+    {
+     "name": "close",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "void",
+     "doc": "Closes the file. Closing twice does nothing."
+    }
+   ]
+  },
   "WebSocketMessage": {
    "name": "WebSocketMessage",
    "kind": "class",
