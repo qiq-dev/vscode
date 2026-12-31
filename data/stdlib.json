@@ -5192,6 +5192,30 @@
      "doc": "Whether there is nothing left to read."
     },
     {
+     "name": "position",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "int",
+     "doc": "Where the next read or write starts, in bytes from the start of the file, for seek() to come back to."
+    },
+    {
+     "name": "seek",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "position",
+       "type": "int",
+       "default": null
+      }
+     ],
+     "returns": "void",
+     "doc": "Moves to `position`, in bytes from the start of the file: the next read or write starts there. Past the end there's nothing to read, and a write fills the gap with 0 bytes. In the \"a\" modes, writes still go to the end. Throws IOException for a pipe or a terminal, which can only be read in order."
+    },
+    {
      "name": "flush",
      "typeParams": [],
      "typeBounds": {},
