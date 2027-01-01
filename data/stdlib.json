@@ -2666,6 +2666,22 @@
    "module": "std/file",
    "category": "Files"
   },
+  "embed_files": {
+   "name": "embed_files",
+   "params": [
+    {
+     "name": "directory",
+     "type": "string",
+     "default": null,
+     "doc": "The directory, relative to the source file that calls this."
+    }
+   ],
+   "returns": "EmbeddedFiles",
+   "summary": "Put a directory's files in the program",
+   "doc": "Puts the files in a directory, and in those inside it, into the program when it's compiled, so you can copy the program somewhere without them. It returns an EmbeddedFiles, which reads them. To serve them to browsers, use http_embedded_server.\n\nThe path must be written in the code, and can't be absolute or contain `..`. Files and directories whose names start with a dot, such as `.env`, are left out. After changing a file, compile the program again.",
+   "module": "std/file",
+   "category": "Files"
+  },
   "glob": {
    "name": "glob",
    "params": [
@@ -3437,6 +3453,22 @@
    "returns": "function(Request, ResponseWriter): void",
    "summary": "A handler that serves files from a directory",
    "doc": "Returns a handler that serves the file at the request's path inside `directory`, with a `Content-Type` from its extension (see http_content_type). For a directory, it serves its `index.html`, or a listing of its files; a directory path without a trailing `/` is redirected to one. Only `GET` and `HEAD` are allowed (405 otherwise), and a path containing a `..` segment gets 404, so files outside the directory can't be reached. Files are read whole into memory.",
+   "module": "std/net/http/server",
+   "category": "HTTP server"
+  },
+  "http_embedded_server": {
+   "name": "http_embedded_server",
+   "params": [
+    {
+     "name": "files",
+     "type": "EmbeddedFiles",
+     "default": null,
+     "doc": "The files, from embed_files."
+    }
+   ],
+   "returns": "function(Request, ResponseWriter): void",
+   "summary": "A handler that serves files in the program",
+   "doc": "Returns a handler that serves files inside the program, as http_file_server serves those in a directory, so a site and its files can be one program. For a directory, it serves its `index.html`, or replies `404` if it has none. Only GET and HEAD requests are answered.",
    "module": "std/net/http/server",
    "category": "HTTP server"
   },
@@ -5290,6 +5322,90 @@
      "params": [],
      "returns": "Iterator<T>",
      "doc": ""
+    }
+   ]
+  },
+  "EmbeddedFiles": {
+   "name": "EmbeddedFiles",
+   "kind": "class",
+   "extends": null,
+   "typeParams": [],
+   "typeBounds": {},
+   "interfaces": [],
+   "final": true,
+   "abstract": false,
+   "module": "std/file",
+   "doc": "Files inside the program, from embed_files. Their paths are relative to the directory: \"css/site.css\".",
+   "properties": [],
+   "methods": [
+    {
+     "name": "paths",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "string[]",
+     "doc": "Every file's path, sorted."
+    },
+    {
+     "name": "has",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "bool",
+     "doc": ""
+    },
+    {
+     "name": "size",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "?int",
+     "doc": "A file's length in bytes, or null if there's no such file."
+    },
+    {
+     "name": "bytes",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "?(byte[])",
+     "doc": "A file's contents, or null if there's no such file."
+    },
+    {
+     "name": "text",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "?string",
+     "doc": "A file's contents as text, or null if there's no such file. Throws InvalidUtf8Exception if it isn't UTF-8."
     }
    ]
   },
