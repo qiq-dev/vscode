@@ -3487,6 +3487,28 @@
    "module": "std/net/http/server",
    "category": "HTTP server"
   },
+  "form_decode": {
+   "name": "form_decode",
+   "params": [
+    {
+     "name": "fields",
+     "type": "map[string, string]",
+     "default": null,
+     "doc": "The form's fields, such as `request->formFields()`."
+    },
+    {
+     "name": "errors",
+     "type": "map[string, string]",
+     "default": null,
+     "doc": "Where to say what's wrong, by field. What's in it already stays, unless the same field is wrong."
+    }
+   ],
+   "returns": "?T",
+   "summary": "Read a form into an object",
+   "doc": "Makes an object of the class the result is used as, as json_decode does for JSON: each public property is set from the field with its name, converted to the property's type. It looks at every field, so `errors` has everything that's wrong. Fields without a property are ignored. Around all but strings, spaces are ignored. A bool is true for `on`, `true`, `1`, or `yes`, and false for `off`, `false`, `0`, `no`, or nothing, in any case. An enum is read from its value, or its case's name if it has none. A `?` property is `null` for an empty field, where a `string` is `\"\"`.\n\nA property whose field is missing gets its default, its own or its constructor parameter's, or `null` if it's a `?` property. A `bool` is `false` even if it has a default, because browsers don't send a checkbox that isn't checked.",
+   "module": "std/net/http/server",
+   "category": "HTTP server"
+  },
   "http_gzip": {
    "name": "http_gzip",
    "params": [
@@ -7466,6 +7488,15 @@
      ],
      "returns": "?string",
      "doc": "A field of a posted form (application/x-www-form-urlencoded, or multipart/form-data, which forms with files use), then of the query string, or null."
+    },
+    {
+     "name": "formFields",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "map[string, string]",
+     "doc": "Every text field of a posted form, by name: the first of each. Without the query string's, and empty if the body isn't a form. Changing the map doesn't change the request."
     },
     {
      "name": "file",
