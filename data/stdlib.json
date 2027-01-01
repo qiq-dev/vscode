@@ -3192,7 +3192,7 @@
    ],
    "returns": "the type it's used as",
    "summary": "Convert JSON to a typed value",
-   "doc": "Parses `text` and builds a value of the type the result is used as, checking that the JSON matches it:\n\n\n- The type comes from where the call is used: `User user = json_decode(text);`, an assignment, a property, an argument, or a return value. Without one, such as in `print(json_decode(text))`, it's a compile error. In generic code the type can be a type parameter (`T`, `T[]`, `map[string, T]`): each copy of the code decodes into its own class (see Generics).\n\n- For a class, the JSON object's keys are matched to public properties by name. Keys the class doesn't have are ignored, and properties the JSON doesn't mention keep the default their class declares, as with `new` (`public int port = 80;` stays 80). One without a default is zero, `false`, `null` (for a `?` type), or empty (for an array or map); a string, char, or object without a default must be in the JSON, or it's an error. The constructor isn't called, so such classes are best written with promoted constructor parameters (see Classes). The class, and every class reachable through its public properties, must be concrete, which the compiler checks.\n\n- With `requireAll`, every property must be in the JSON, except those with a default and those of a `?` type: a missing `int` is an error rather than 0, and a missing array an error rather than empty. The default of a constructor parameter that declares the property counts too. Use it for data from outside, such as the body of a request to an API.\n\n- For an enum whose cases carry values, the object's `\"type\"` names the case, which is then read as a class with the case's values as its properties.\n\n- `null` is accepted where a `?` type is expected, and is an error anywhere else. If a key appears twice, the last value wins.",
+   "doc": "Parses `text` and builds a value of the type the result is used as, checking that the JSON matches it:\n\n\n- The type comes from where the call is used: `User user = json_decode(text);`, an assignment, a property, an argument, or a return value. Without one, such as in `print(json_decode(text))`, it's a compile error. In generic code the type can be a type parameter (`T`, `T[]`, `map[string, T]`): each copy of the code decodes into its own class (see Generics).\n\n- For a class, the JSON object's keys are matched to public properties by name. Keys the class doesn't have are ignored, and properties the JSON doesn't mention keep the default their class declares, as with `new` (`public int port = 80;` stays 80), or the default of the constructor parameter that declares them (`function __construct(public int port = 80)`). One without a default is zero, `false`, `null` (for a `?` type), or empty (for an array or map); a string, char, or object without a default must be in the JSON, or it's an error. The constructor isn't called, so such classes are best written with promoted constructor parameters (see Classes). The class, and every class reachable through its public properties, must be concrete, which the compiler checks.\n\n- With `requireAll`, every property must be in the JSON, except those with a default and those of a `?` type: a missing `int` is an error rather than 0, and a missing array an error rather than empty. Use it for data from outside, such as the body of a request to an API.\n\n- For an enum whose cases carry values, the object's `\"type\"` names the case, which is then read as a class with the case's values as its properties.\n\n- `null` is accepted where a `?` type is expected, and is an error anywhere else. If a key appears twice, the last value wins.",
    "module": null,
    "category": "JSON"
   },
@@ -7708,6 +7708,24 @@
      ],
      "returns": "void",
      "doc": ""
+    },
+    {
+     "name": "clear",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "void",
+     "doc": "Empties the body, leaving the status, headers, and cookies: to write something else, such as an error page, in its place. What flush() sent can't be taken back."
+    },
+    {
+     "name": "sent",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "bool",
+     "doc": "Whether the response has begun to be sent (flush), or a WebSocket has taken the connection over, so it's too late to reply with an error."
     },
     {
      "name": "redirect",
