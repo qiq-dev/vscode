@@ -3182,11 +3182,17 @@
      "type": "string",
      "default": null,
      "doc": "The JSON text."
+    },
+    {
+     "name": "requireAll",
+     "type": "bool",
+     "default": "false",
+     "doc": "Whether a property that the JSON leaves out is an error, unless it has a default or can be `null`."
     }
    ],
    "returns": "the type it's used as",
    "summary": "Convert JSON to a typed value",
-   "doc": "Parses `text` and builds a value of the type the result is used as, checking that the JSON matches it:\n\n\n- The type comes from where the call is used: `User user = json_decode(text);`, an assignment, a property, an argument, or a return value. Without one, such as in `print(json_decode(text))`, it's a compile error. In generic code the type can be a type parameter (`T`, `T[]`, `map[string, T]`): each copy of the code decodes into its own class (see Generics).\n\n- For a class, the JSON object's keys are matched to public properties by name. Keys the class doesn't have are ignored, and properties the JSON doesn't mention keep the default their class declares, as with `new` (`public int port = 80;` stays 80). One without a default is zero, `false`, `null` (for a `?` type), or empty (for an array or map); a string, char, or object without a default must be in the JSON, or it's an error. The constructor isn't called, so such classes are best written with promoted constructor parameters (see Classes). The class, and every class reachable through its public properties, must be concrete, which the compiler checks.\n\n- For an enum whose cases carry values, the object's `\"type\"` names the case, which is then read as a class with the case's values as its properties.\n\n- `null` is accepted where a `?` type is expected, and is an error anywhere else. If a key appears twice, the last value wins.",
+   "doc": "Parses `text` and builds a value of the type the result is used as, checking that the JSON matches it:\n\n\n- The type comes from where the call is used: `User user = json_decode(text);`, an assignment, a property, an argument, or a return value. Without one, such as in `print(json_decode(text))`, it's a compile error. In generic code the type can be a type parameter (`T`, `T[]`, `map[string, T]`): each copy of the code decodes into its own class (see Generics).\n\n- For a class, the JSON object's keys are matched to public properties by name. Keys the class doesn't have are ignored, and properties the JSON doesn't mention keep the default their class declares, as with `new` (`public int port = 80;` stays 80). One without a default is zero, `false`, `null` (for a `?` type), or empty (for an array or map); a string, char, or object without a default must be in the JSON, or it's an error. The constructor isn't called, so such classes are best written with promoted constructor parameters (see Classes). The class, and every class reachable through its public properties, must be concrete, which the compiler checks.\n\n- With `requireAll`, every property must be in the JSON, except those with a default and those of a `?` type: a missing `int` is an error rather than 0, and a missing array an error rather than empty. The default of a constructor parameter that declares the property counts too. Use it for data from outside, such as the body of a request to an API.\n\n- For an enum whose cases carry values, the object's `\"type\"` names the case, which is then read as a class with the case's values as its properties.\n\n- `null` is accepted where a `?` type is expected, and is an error anywhere else. If a key appears twice, the last value wins.",
    "module": null,
    "category": "JSON"
   },
@@ -7146,6 +7152,104 @@
     }
    ]
   },
+  "UploadedFile": {
+   "name": "UploadedFile",
+   "kind": "class",
+   "extends": null,
+   "typeParams": [],
+   "typeBounds": {},
+   "interfaces": [],
+   "final": true,
+   "abstract": false,
+   "module": "std/net/http/server",
+   "doc": "A file sent with a form (multipart/form-data), from Request::file.",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "static": false,
+     "readonly": false,
+     "late": false,
+     "doc": "The file's name on the client's computer, without any folders. The client can send any name, so don't use it as a path on the server."
+    },
+    {
+     "name": "type",
+     "type": "string",
+     "static": false,
+     "readonly": false,
+     "late": false,
+     "doc": "The type the client says it has, such as \"image/png\", or \"\"."
+    },
+    {
+     "name": "bytes",
+     "type": "byte[]",
+     "static": false,
+     "readonly": false,
+     "late": false,
+     "doc": ""
+    }
+   ],
+   "methods": [
+    {
+     "name": "__construct",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "default": null
+      },
+      {
+       "name": "type",
+       "type": "string",
+       "default": null
+      },
+      {
+       "name": "bytes",
+       "type": "byte[]",
+       "default": null
+      }
+     ],
+     "returns": "void",
+     "doc": ""
+    },
+    {
+     "name": "size",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "int",
+     "doc": ""
+    },
+    {
+     "name": "text",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "string",
+     "doc": "The contents as text; throws InvalidUtf8Exception if they aren't UTF-8."
+    },
+    {
+     "name": "save",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "path",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "void",
+     "doc": "Writes the contents to `path`, replacing any file there."
+    }
+   ]
+  },
   "Request": {
    "name": "Request",
    "kind": "class",
@@ -7301,7 +7405,7 @@
      "static": false,
      "params": [],
      "returns": "Url",
-     "doc": "A header's value (the name in any case), or null. The URL the client asked for: the scheme (see trustProxy in http_serve), the Host header, the path, and the query."
+     "doc": "The URL the client asked for: the scheme (see trustProxy in http_serve), the Host header, the path, and the query."
     },
     {
      "name": "header",
@@ -7316,7 +7420,22 @@
       }
      ],
      "returns": "?string",
-     "doc": ""
+     "doc": "A header's value (the name in any case), or null."
+    },
+    {
+     "name": "cookie",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "?string",
+     "doc": "The value of a cookie the client sent, or null. Decodes what ResponseWriter::setCookie encoded."
     },
     {
      "name": "query",
@@ -7346,7 +7465,37 @@
       }
      ],
      "returns": "?string",
-     "doc": "A field of a form posted as application/x-www-form-urlencoded, then of the query string, or null."
+     "doc": "A field of a posted form (application/x-www-form-urlencoded, or multipart/form-data, which forms with files use), then of the query string, or null."
+    },
+    {
+     "name": "file",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "?UploadedFile",
+     "doc": "The file sent in a form's field, the first if there are several, or null if there's none, such as when the user didn't choose one."
+    },
+    {
+     "name": "files",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "default": null
+      }
+     ],
+     "returns": "UploadedFile[]",
+     "doc": "Every file sent in a form's field, as with <input type=\"file\" multiple>."
     },
     {
      "name": "pathValue",
@@ -7445,6 +7594,90 @@
      ],
      "returns": "?string",
      "doc": "A header set so far (the name in any case), or null."
+    },
+    {
+     "name": "setCookie",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "default": null
+      },
+      {
+       "name": "value",
+       "type": "string",
+       "default": null
+      },
+      {
+       "name": "maxAge",
+       "type": "?int",
+       "default": "null"
+      },
+      {
+       "name": "path",
+       "type": "string",
+       "default": "\"/\""
+      },
+      {
+       "name": "domain",
+       "type": "?string",
+       "default": "null"
+      },
+      {
+       "name": "secure",
+       "type": "bool",
+       "default": "false"
+      },
+      {
+       "name": "httpOnly",
+       "type": "bool",
+       "default": "true"
+      },
+      {
+       "name": "sameSite",
+       "type": "string",
+       "default": "\"Lax\""
+      }
+     ],
+     "returns": "void",
+     "doc": "Sends a cookie, which the browser returns with each later request (Request::cookie). `value` can be any text: what a cookie can't hold is percent-encoded. It lasts `maxAge` seconds, or without one until the browser closes. It goes to `path` and the paths below it, and with `domain` to that domain's subdomains too. `httpOnly` hides it from JavaScript, and `secure` sends it only over HTTPS: use it for a site that has HTTPS. `sameSite` is \"Lax\", \"Strict\", or \"None\": whether other sites' requests send it. Replaces a cookie set earlier with the same name, path, and domain. Throws InvalidArgumentException for a cookie that browsers would ignore."
+    },
+    {
+     "name": "deleteCookie",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [
+      {
+       "name": "name",
+       "type": "string",
+       "default": null
+      },
+      {
+       "name": "path",
+       "type": "string",
+       "default": "\"/\""
+      },
+      {
+       "name": "domain",
+       "type": "?string",
+       "default": "null"
+      }
+     ],
+     "returns": "void",
+     "doc": "Removes a cookie from the browser. `path` and `domain` must be those it was set with."
+    },
+    {
+     "name": "cookies",
+     "typeParams": [],
+     "typeBounds": {},
+     "static": false,
+     "params": [],
+     "returns": "string[]",
+     "doc": "The Set-Cookie headers of the cookies set so far, for a test to check."
     },
     {
      "name": "write",
